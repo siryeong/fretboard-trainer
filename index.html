@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15181C">
+<meta name="description" content="기타 지판 음 위치 암기 트레이너. 약한 지점이 자동으로 더 자주 출제됩니다.">
+<title>지판 트레이너 — 기타 프렛보드 연습</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181C'/%3E%3Cpath d='M4 10h24M4 16h24M4 22h24' stroke='%238B939C' stroke-width='1.6'/%3E%3Cpath d='M12 5v22' stroke='%23C9CDD2' stroke-width='2'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%23F0A93B'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #15181C; }
+
+:root {
+  --bg: #15181C;
+  --surface: #1D2229;
+  --surface-2: #252B33;
+  --line: #333B45;
+  --board: #2E2118;
+  --board-alt: #34261B;
+  --fretwire: #9AA3AC;
+  --stringcol: #C9CDD2;
+  --amber: #F0A93B;
+  --amber-dim: #6B4D1C;
+  --good: #4FC08D;
+  --bad: #E05C4A;
+  --text: #EDEAE5;
+  --muted: #8B939C;
+  --nut-w: 54px;
+  --gutter-w: 32px;
+
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.ft-root {
+  background: var(--bg);
+  color: var(--text);
+  padding: 20px 16px 40px;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ft-wrap { max-width: 860px; margin: 0 auto; }
+
+/* ---------- header ---------- */
+.ft-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  border-bottom: 1px solid var(--line); padding-bottom: 12px;
+}
+.ft-title {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 19px; letter-spacing: -0.01em; margin: 0;
+}
+.ft-title span { color: var(--amber); }
+.ft-sub {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+/* ---------- prompt ---------- */
+.ft-prompt {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 18px 20px 0;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.ft-prompt-row {
+  display: flex; align-items: center; gap: 20px;
+  min-height: 84px; flex-wrap: wrap;
+}
+.ft-note {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 62px; font-weight: 600; line-height: 1;
+  color: var(--amber); letter-spacing: -0.02em;
+  text-shadow: 0 0 26px rgba(240,169,59,0.28);
+  min-width: 96px;
+}
+.ft-note.ft-idle { color: var(--muted); text-shadow: none; font-size: 30px; }
+.ft-string-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px; font-weight: 700;
+}
+.ft-string-hint {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  letter-spacing: 0.08em; margin-top: 4px;
+}
+.ft-verdict {
+  margin-left: auto; text-align: right;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.ft-verdict-main { font-size: 15px; font-weight: 600; }
+.ft-verdict-time { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.ft-ok { color: var(--good); }
+.ft-no { color: var(--bad); }
+
+.ft-timer {
+  height: 3px; background: var(--surface-2);
+  margin: 14px -20px 0;
+}
+.ft-timer-fill {
+  height: 100%; width: 100%; background: var(--amber);
+  transform-origin: left center;
+}
+.ft-timer-fill.ft-danger { background: var(--bad); }
+
+/* ---------- fretboard ---------- */
+.ft-board-scroll { overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+.ft-board {
+  min-width: 1180px; position: relative;
+  background: var(--board);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0;
+}
+.ft-neck { position: relative; }
+
+/* 사이드 도트 — 실제 넥의 측면 인레이 */
+.ft-siderail {
+  display: flex; height: 16px;
+  background: rgba(0,0,0,0.30);
+  border-bottom: 1px solid rgba(0,0,0,0.4);
+}
+.ft-siderail-pad { flex: 0 0 auto; }
+.ft-side-cell {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.ft-side-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #EFE9DC; opacity: 0.55;
+}
+.ft-inlays {
+  position: absolute; inset: 0; display: flex;
+  pointer-events: none; z-index: 1;
+}
+.ft-inlay-pad { flex: 0 0 auto; }
+.ft-inlay-cell {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 52px;
+}
+.ft-dot {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #FBF7EE 0%, #DED5C4 48%, #B4A894 100%);
+  opacity: 0.30;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.45);
+}
+
+.ft-srow { display: flex; align-items: stretch; position: relative; z-index: 2; }
+.ft-snum {
+  flex: 0 0 var(--gutter-w);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--muted); background: var(--surface);
+  border-right: 1px solid var(--line);
+  transition: background-color .14s ease, color .14s ease;
+}
+.ft-srow.ft-target .ft-snum {
+  background: var(--amber); color: #1A1206;
+  font-size: 13px; font-weight: 600;
+  border-right-color: var(--amber);
+  box-shadow: 0 0 16px rgba(240,169,59,0.55);
+}
+.ft-srow.ft-target .ft-cell:not(.ft-outrange)::after {
+  background: var(--amber); opacity: 0.5;
+}
+.ft-srow.ft-target .ft-nut { color: var(--amber); }
+
+.ft-cell {
+  position: relative; border: 0; padding: 0; margin: 0;
+  background: transparent; cursor: pointer;
+  height: 46px; min-width: 40px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: rgba(237,234,229,0.5);
+  border-right: 2px solid var(--fretwire);
+  transition: background-color .12s ease;
+}
+.ft-cell.ft-nut {
+  flex: 0 0 var(--nut-w);
+  background: rgba(0,0,0,0.28);
+  border-right: 4px solid #D8DCE0;
+  color: rgba(237,234,229,0.62);
+  font-size: 12px;
+}
+/* the string line */
+.ft-cell::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; background: var(--stringcol); opacity: 0.32;
+  pointer-events: none;
+}
+.ft-srow[data-string="6"] .ft-cell::after { height: 3px; opacity: 0.4; }
+.ft-srow[data-string="5"] .ft-cell::after { height: 2.5px; opacity: 0.38; }
+.ft-srow[data-string="4"] .ft-cell::after { height: 2px; opacity: 0.36; }
+.ft-srow[data-string="3"] .ft-cell::after { height: 1.5px; }
+
+.ft-cell:hover { background: rgba(240,169,59,0.10); }
+.ft-cell:focus-visible { outline: 2px solid var(--amber); outline-offset: -3px; }
+.ft-cell.ft-off { cursor: default; opacity: 0.3; }
+.ft-cell.ft-off:hover { background: transparent; }
+.ft-cell.ft-outrange { cursor: default; opacity: 0.28; }
+.ft-cell.ft-outrange:hover { background: transparent; }
+.ft-cell.ft-outrange::after { opacity: 0.14; }
+
+.ft-mark {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 26px; height: 25px; border-radius: 13px;
+  padding: 0 9px; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; font-weight: 600; z-index: 4;
+}
+.ft-mark.ft-m-ok { background: var(--good); color: #0E2419; }
+.ft-mark.ft-m-no {
+  background: var(--bad); color: #FFF1EE;
+  box-shadow: 0 0 14px rgba(224,92,74,0.5);
+}
+.ft-mark.ft-m-show {
+  background: rgba(21,24,28,0.85); border: 2px dashed var(--amber);
+  color: var(--amber); height: 26px;
+}
+
+/* 음 이름 보기 */
+.ft-name {
+  position: relative; z-index: 2;
+  display: inline-block;
+  padding: 2px 5px; border-radius: 3px;
+  background: rgba(18,21,25,0.86);
+  color: #EDEAE5;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.01em;
+}
+.ft-name.ft-acc { color: #9FA8B2; font-weight: 400; }
+
+.ft-fretnums {
+  display: flex;
+  padding: 5px 0 4px;
+  border-top: 1px solid rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.22);
+}
+.ft-fretnum {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--muted); text-align: center; line-height: 1.2;
+}
+.ft-fretnum.ft-marked { color: var(--amber); }
+.ft-fretnum.ft-dim { opacity: 0.3; }
+
+/* ---------- controls ---------- */
+.ft-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.ft-btn {
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600;
+  padding: 9px 18px; border-radius: 3px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  transition: background-color .12s ease, border-color .12s ease;
+}
+.ft-btn:hover { border-color: var(--muted); }
+.ft-btn.ft-primary {
+  background: var(--amber); border-color: var(--amber); color: #1A1206;
+}
+.ft-btn.ft-primary:hover { background: #FFBB4D; }
+.ft-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.ft-panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: 16px 18px; margin-bottom: 14px;
+}
+.ft-panel-title {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+}
+.ft-field { margin-bottom: 16px; }
+.ft-field:last-child { margin-bottom: 0; }
+.ft-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12px; color: var(--muted); margin-bottom: 7px;
+}
+.ft-label b {
+  font-family: 'IBM Plex Mono', monospace; color: var(--amber);
+  font-weight: 500; font-size: 13px;
+}
+input[type=range].ft-range {
+  width: 100%; accent-color: var(--amber); height: 20px;
+}
+.ft-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ft-chip {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  padding: 6px 12px; border-radius: 3px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.ft-chip[aria-pressed="true"] {
+  background: var(--amber-dim); border-color: var(--amber); color: var(--amber);
+}
+.ft-chip:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ---------- stats ---------- */
+.ft-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+  border-radius: 4px; overflow: hidden; margin-bottom: 14px;
+}
+.ft-stat { background: var(--surface); padding: 13px 12px; }
+.ft-stat-k {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.ft-stat-v {
+  font-family: 'IBM Plex Mono', monospace; font-size: 21px;
+  font-weight: 600; margin-top: 4px;
+}
+.ft-weak {
+  font-size: 12px; color: var(--muted); line-height: 1.7;
+}
+.ft-weak code {
+  font-family: 'IBM Plex Mono', monospace; color: var(--amber);
+  background: var(--amber-dim); padding: 1px 6px; border-radius: 2px;
+  margin-right: 5px; font-size: 11px;
+}
+.ft-legend {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--muted); margin-top: 10px; display: flex;
+  gap: 14px; flex-wrap: wrap; align-items: center;
+}
+.ft-swatch {
+  display: inline-block; width: 10px; height: 10px;
+  border-radius: 2px; margin-right: 5px; vertical-align: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media (max-width: 560px) {
+  .ft-note { font-size: 46px; min-width: 72px; }
+  .ft-stats { grid-template-columns: repeat(2, 1fr); }
+  .ft-string-label { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+
+<div class="ft-root">
+<div class="ft-wrap">
+
+  <div class="ft-head">
+    <h1 class="ft-title">지판 <span>트레이너</span></h1>
+    <div class="ft-sub" id="ft-mode">대기 중</div>
+  </div>
+
+  <div class="ft-prompt">
+    <div class="ft-prompt-row">
+      <div class="ft-note ft-idle" id="ft-note">준비</div>
+      <div>
+        <div class="ft-string-label" id="ft-strlabel">시작을 누르세요</div>
+        <div class="ft-string-hint" id="ft-hint">문제 표시 → 해당 줄에서 그 음을 클릭</div>
+      </div>
+      <div class="ft-verdict" id="ft-verdict"></div>
+    </div>
+    <div class="ft-timer"><div class="ft-timer-fill" id="ft-timerfill" style="transform:scaleX(0)"></div></div>
+  </div>
+
+  <div class="ft-board-scroll">
+    <div class="ft-board" id="ft-board"></div>
+    <div class="ft-fretnums" id="ft-fretnums"></div>
+  </div>
+
+  <div class="ft-bar">
+    <button class="ft-btn ft-primary" id="ft-start">세션 시작</button>
+    <button class="ft-btn" id="ft-heat" aria-pressed="false">약점 히트맵</button>
+    <button class="ft-btn" id="ft-names" aria-pressed="false">음 이름 보기</button>
+    <button class="ft-btn" id="ft-reset">기록 초기화</button>
+  </div>
+
+  <div class="ft-stats">
+    <div class="ft-stat"><div class="ft-stat-k">문제</div><div class="ft-stat-v" id="ft-s-n">0</div></div>
+    <div class="ft-stat"><div class="ft-stat-k">정답률</div><div class="ft-stat-v" id="ft-s-acc">—</div></div>
+    <div class="ft-stat"><div class="ft-stat-k">평균 응답</div><div class="ft-stat-v" id="ft-s-avg">—</div></div>
+    <div class="ft-stat"><div class="ft-stat-k">최고 연속</div><div class="ft-stat-v" id="ft-s-streak">0</div></div>
+  </div>
+
+  <div class="ft-panel">
+    <div class="ft-panel-title">약한 지점 — 출제 빈도가 자동으로 높아집니다</div>
+    <div class="ft-weak" id="ft-weak">아직 데이터가 없습니다. 세션을 한 번 돌려보세요.</div>
+    <div class="ft-legend">
+      <span><span class="ft-swatch" style="background:#4FC08D"></span>빠름</span>
+      <span><span class="ft-swatch" style="background:#F0A93B"></span>느림</span>
+      <span><span class="ft-swatch" style="background:#E05C4A"></span>오답 많음</span>
+      <span><span class="ft-swatch" style="background:#333B45"></span>미출제</span>
+    </div>
+  </div>
+
+  <div class="ft-panel">
+    <div class="ft-panel-title">설정</div>
+
+    <div class="ft-field">
+      <div class="ft-label"><span>제한 시간</span><b id="ft-lim-v">5.0초</b></div>
+      <input type="range" class="ft-range" id="ft-lim" min="10" max="105" step="5" value="50">
+      <div class="ft-string-hint" style="margin-top:6px">
+        1.0초 ~ 10.0초 · 맨 오른쪽으로 끝까지 밀면 무제한
+      </div>
+    </div>
+
+    <div class="ft-field">
+      <div class="ft-label"><span>줄</span><b id="ft-str-v">6줄 전부</b></div>
+      <div class="ft-chips" id="ft-strchips"></div>
+    </div>
+
+    <div class="ft-field">
+      <div class="ft-label"><span>프렛 범위</span></div>
+      <div class="ft-chips" id="ft-rangechips"></div>
+    </div>
+
+    <div class="ft-field">
+      <div class="ft-label"><span>임시표 (#/b)</span></div>
+      <div class="ft-chips" id="ft-accchips"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  var FLAT  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  var NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  // 1번줄이 위. 개방현 피치 클래스.
+  var STRINGS = [
+    { num: 1, pc: 4,  open: 'E' },
+    { num: 2, pc: 11, open: 'B' },
+    { num: 3, pc: 7,  open: 'G' },
+    { num: 4, pc: 2,  open: 'D' },
+    { num: 5, pc: 9,  open: 'A' },
+    { num: 6, pc: 4,  open: 'E' }
+  ];
+  var MAX_FRET = 22;                                   // 표준 22프렛 넥
+  var INLAY = { 3:1, 5:1, 7:1, 9:1, 12:2, 15:1, 17:1, 19:1, 21:1 };
+  var RANGES = [
+    { id: '0-22', min: 0,  max: 22, label: '전체 0–22' },
+    { id: '0-12', min: 0,  max: 12, label: '0–12' },
+    { id: '12-22', min: 12, max: 22, label: '12–22' },
+    { id: '5-12', min: 5,  max: 12, label: '5–12' },
+    { id: '7-17', min: 7,  max: 17, label: '7–17' }
+  ];
+
+  var S = {
+    limitMs: 5000,
+    unlimited: false,
+    strings: [1, 2, 3, 4, 5, 6],
+    range: RANGES[1],
+    accidentals: 'both',   // 'none' | 'sharp' | 'flat' | 'both'
+    heatmap: false,
+    showNames: false
+  };
+
+  var stats = {};          // "string-pc" -> {n, ok, ms}
+  var run = { active: false, n: 0, ok: 0, ms: 0, streak: 0, best: 0 };
+  var q = null;            // {stringNum, pc, name, t0, deadline}
+  var timerId = null, rafId = null, revealId = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var board = $('ft-board'), fretnums = $('ft-fretnums');
+
+  /* ---------- 저장 (브라우저 localStorage) ---------- */
+  var STORE_KEY = 'fretboard:stats';
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) stats = JSON.parse(raw);
+    } catch (e) { stats = {}; }
+    render();
+  }
+
+  /* ---------- 음 이름 ---------- */
+  function nameOf(pc, style) {
+    if (SHARP[pc].length === 1) return SHARP[pc];
+    if (style === 'flat') return FLAT[pc];
+    if (style === 'sharp') return SHARP[pc];
+    return Math.random() < 0.5 ? SHARP[pc] : FLAT[pc];
+  }
+  function pcAt(stringNum, fret) {
+    var st = STRINGS[stringNum - 1];
+    return (st.pc + fret) % 12;
+  }
+  function allowedPcs() {
+    if (S.accidentals === 'none') return NATURAL.slice();
+    var out = [];
+    for (var i = 0; i < 12; i++) out.push(i);
+    return out;
+  }
+  function fretsFor(stringNum, pc) {
+    var out = [];
+    for (var f = S.range.min; f <= S.range.max; f++) {
+      if (pcAt(stringNum, f) === pc) out.push(f);
+    }
+    return out;
+  }
+
+  /* ---------- 지판 그리기 ---------- */
+  function fretWidth(f) {
+    // 실제 스케일(2^-n/12)을 따르되, 22프렛에서 하이프렛이 너무 좁아지지 않게 완화
+    var p = function (n) { return 1 - Math.pow(2, -n / 12); };
+    var real = p(f) - p(f - 1);
+    var flat = p(MAX_FRET) / MAX_FRET;
+    return real * 0.55 + flat * 0.45;
+  }
+  function buildBoard() {
+    board.innerHTML = '';
+    fretnums.innerHTML = '';
+    var first = 1;
+
+    // 사이드 도트 레일
+    var rail = document.createElement('div');
+    rail.className = 'ft-siderail';
+    var rpad = document.createElement('div');
+    rpad.className = 'ft-siderail-pad';
+    rpad.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
+    rail.appendChild(rpad);
+    for (var r = first; r <= MAX_FRET; r++) {
+      var rc = document.createElement('div');
+      rc.className = 'ft-side-cell';
+      rc.style.flex = fretWidth(r) + ' 1 0';
+      rc.style.minWidth = '40px';
+      for (var rd = 0; rd < (INLAY[r] || 0); rd++) {
+        var sd = document.createElement('div');
+        sd.className = 'ft-side-dot';
+        rc.appendChild(sd);
+      }
+      rail.appendChild(rc);
+    }
+    board.appendChild(rail);
+
+    var neck = document.createElement('div');
+    neck.className = 'ft-neck';
+    board.appendChild(neck);
+
+    // 지판 인레이 오버레이
+    var inl = document.createElement('div');
+    inl.className = 'ft-inlays';
+    var pad = document.createElement('div');
+    pad.className = 'ft-inlay-pad';
+    pad.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
+    inl.appendChild(pad);
+    for (var f = first; f <= MAX_FRET; f++) {
+      var c = document.createElement('div');
+      c.className = 'ft-inlay-cell';
+      c.style.flex = fretWidth(f) + ' 1 0';
+      c.style.minWidth = '40px';
+      var k = INLAY[f] || 0;
+      for (var d = 0; d < k; d++) {
+        var dot = document.createElement('div');
+        dot.className = 'ft-dot';
+        c.appendChild(dot);
+      }
+      inl.appendChild(c);
+    }
+    neck.appendChild(inl);
+
+    // 줄
+    STRINGS.forEach(function (st) {
+      var row = document.createElement('div');
+      row.className = 'ft-srow';
+      row.setAttribute('data-string', st.num);
+
+      var num = document.createElement('span');
+      num.className = 'ft-snum';
+      num.textContent = st.num;
+      row.appendChild(num);
+
+      row.appendChild(makeCell(st.num, 0, true));
+      for (var f = first; f <= MAX_FRET; f++) row.appendChild(makeCell(st.num, f, false));
+      neck.appendChild(row);
+    });
+
+    // 프렛 번호 (보드 내부에 두어야 줄과 정확히 정렬됨)
+    board.appendChild(fretnums);
+    var sp = document.createElement('div');
+    sp.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
+    fretnums.appendChild(sp);
+    for (var g = first; g <= MAX_FRET; g++) {
+      var n = document.createElement('div');
+      var inRange = g >= S.range.min && g <= S.range.max;
+      n.className = 'ft-fretnum' + (INLAY[g] ? ' ft-marked' : '') + (inRange ? '' : ' ft-dim');
+      n.style.flex = fretWidth(g) + ' 1 0';
+      n.style.minWidth = '40px';
+      n.textContent = g;
+      fretnums.appendChild(n);
+    }
+    paint();
+  }
+
+  function makeCell(stringNum, fret, isNut) {
+    var b = document.createElement('button');
+    b.className = 'ft-cell' + (isNut ? ' ft-nut' : '');
+    b.setAttribute('data-s', stringNum);
+    b.setAttribute('data-f', fret);
+    b.type = 'button';
+    if (!isNut) b.style.flex = fretWidth(fret) + ' 1 0';
+    if (S.strings.indexOf(stringNum) === -1) b.classList.add('ft-off');
+    if (fret < S.range.min || fret > S.range.max) b.classList.add('ft-outrange');
+    b.addEventListener('click', function () { answer(stringNum, fret, b); });
+    return b;
+  }
+
+  /* ---------- 색칠 (히트맵 / 음 이름) ---------- */
+  function heatColor(rec) {
+    if (!rec || rec.n === 0) return '';
+    var err = 1 - rec.ok / rec.n;
+    if (err > 0.34) return 'rgba(224,92,74,0.30)';
+    var avg = rec.ms / Math.max(rec.ok, 1);
+    var ref = S.unlimited ? 4000 : S.limitMs;
+    var slow = Math.min(avg / ref, 1);
+    if (slow < 0.4) return 'rgba(79,192,141,0.24)';
+    if (slow < 0.7) return 'rgba(240,169,59,0.20)';
+    return 'rgba(240,169,59,0.38)';
+  }
+  function displayName(pc) {
+    return nameOf(pc, S.accidentals === 'flat' ? 'flat' : 'sharp');
+  }
+  function paint() {
+    var cells = board.querySelectorAll('.ft-cell');
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      var s = +c.getAttribute('data-s'), f = +c.getAttribute('data-f');
+      var pc = pcAt(s, f);
+      c.style.backgroundColor = S.heatmap ? heatColor(stats[s + '-' + pc]) : '';
+      if (c.querySelector('.ft-mark')) continue;
+      c.innerHTML = '';
+      if (S.showNames) {
+        c.appendChild(label(pc, SHARP[pc].length > 1 ? 'ft-acc' : ''));
+      }
+    }
+  }
+  function label(pc, extra) {
+    var sp = document.createElement('span');
+    sp.className = 'ft-name' + (extra ? ' ' + extra : '');
+    sp.textContent = displayName(pc);
+    return sp;
+  }
+  function clearMarks() {
+    var m = board.querySelectorAll('.ft-mark');
+    for (var i = 0; i < m.length; i++) m[i].parentNode.removeChild(m[i]);
+    paint();
+  }
+  function mark(cell, kind, text) {
+    var d = document.createElement('div');
+    d.className = 'ft-mark ft-m-' + kind;
+    d.textContent = text || '';
+    cell.innerHTML = '';
+    cell.appendChild(d);
+  }
+  function cellAt(s, f) {
+    return board.querySelector('.ft-cell[data-s="' + s + '"][data-f="' + f + '"]');
+  }
+  function highlightString(n) {
+    var rows = board.querySelectorAll('.ft-srow');
+    for (var i = 0; i < rows.length; i++) {
+      var on = n !== null && +rows[i].getAttribute('data-string') === n;
+      rows[i].classList.toggle('ft-target', on);
+    }
+  }
+
+  /* ---------- 출제 (약점 가중치) ---------- */
+  function weight(s, pc) {
+    var r = stats[s + '-' + pc];
+    if (!r || r.n === 0) return 3.0;              // 안 나온 것 우선
+    var err = 1 - r.ok / r.n;
+    var avg = r.ms / Math.max(r.ok, 1);
+    var ref = S.unlimited ? 4000 : S.limitMs;
+    var slow = Math.min(avg / ref, 1.2);
+    return 0.6 + err * 5 + slow * 3;
+  }
+  function pick() {
+    var pool = [], total = 0;
+    var pcs = allowedPcs();
+    S.strings.forEach(function (s) {
+      pcs.forEach(function (pc) {
+        if (fretsFor(s, pc).length === 0) return;
+        var w = weight(s, pc);
+        total += w;
+        pool.push({ s: s, pc: pc, w: total });
+      });
+    });
+    if (pool.length === 0) return null;
+    var r = Math.random() * total;
+    for (var i = 0; i < pool.length; i++) if (r <= pool[i].w) return pool[i];
+    return pool[pool.length - 1];
+  }
+
+  /* ---------- 진행 ---------- */
+  function next() {
+    clearTimers();
+    clearMarks();
+    $('ft-verdict').innerHTML = '';
+    var p = pick();
+    if (!p) {
+      stop();
+      $('ft-strlabel').textContent = '설정에 맞는 문제가 없습니다';
+      return;
+    }
+    var style = S.accidentals === 'both' ? 'both' : S.accidentals;
+    q = { s: p.s, pc: p.pc, name: nameOf(p.pc, style), t0: performance.now() };
+
+    var note = $('ft-note');
+    note.textContent = q.name;
+    note.classList.remove('ft-idle');
+    $('ft-strlabel').textContent = q.s + '번줄';
+    $('ft-hint').textContent = '위치를 클릭';
+    highlightString(q.s);
+
+    if (!S.unlimited) {
+      q.deadline = q.t0 + S.limitMs;
+      timerId = setTimeout(timeout, S.limitMs);
+      tick();
+    } else {
+      $('ft-timerfill').style.transform = 'scaleX(1)';
+    }
+  }
+
+  function tick() {
+    rafId = requestAnimationFrame(function () {
+      if (!q || S.unlimited) return;
+      var left = (q.deadline - performance.now()) / S.limitMs;
+      if (left < 0) left = 0;
+      var fill = $('ft-timerfill');
+      fill.style.transform = 'scaleX(' + left + ')';
+      fill.className = 'ft-timer-fill' + (left < 0.25 ? ' ft-danger' : '');
+      if (left > 0) tick();
+    });
+  }
+
+  function clearTimers() {
+    if (timerId) { clearTimeout(timerId); timerId = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (revealId) { clearTimeout(revealId); revealId = null; }
+  }
+
+  function record(s, pc, ok, ms) {
+    var k = s + '-' + pc;
+    if (!stats[k]) stats[k] = { n: 0, ok: 0, ms: 0 };
+    stats[k].n++;
+    if (ok) { stats[k].ok++; stats[k].ms += ms; }
+    save();
+  }
+
+  function answer(s, f, cell) {
+    if (!run.active || !q) return;
+    if (S.strings.indexOf(s) === -1) return;
+    if (f < S.range.min || f > S.range.max) return;
+    var ms = performance.now() - q.t0;
+    clearTimers();
+
+    var correct = (s === q.s) && (pcAt(s, f) === q.pc);
+    run.n++;
+    if (correct) {
+      run.ok++; run.ms += ms; run.streak++;
+      if (run.streak > run.best) run.best = run.streak;
+      record(q.s, q.pc, true, ms);
+      mark(cell, 'ok', '✓');
+      $('ft-verdict').innerHTML =
+        '<div class="ft-verdict-main ft-ok">정답</div>' +
+        '<div class="ft-verdict-time ft-ok">' + (ms / 1000).toFixed(2) + 's</div>';
+    } else {
+      run.streak = 0;
+      record(q.s, q.pc, false, ms);
+      mark(cell, 'no', displayName(pcAt(s, f)));
+      reveal();
+      $('ft-verdict').innerHTML =
+        '<div class="ft-verdict-main ft-no">' + (s === q.s ? '다른 음' : '다른 줄') + '</div>' +
+        '<div class="ft-verdict-time ft-no">' + q.name + ' · ' + q.s + '번줄</div>';
+    }
+    render();
+    revealId = setTimeout(next, correct ? 480 : 1600);
+  }
+
+  function timeout() {
+    if (!run.active || !q) return;
+    clearTimers();
+    run.n++; run.streak = 0;
+    record(q.s, q.pc, false, S.limitMs);
+    reveal();
+    $('ft-verdict').innerHTML =
+      '<div class="ft-verdict-main ft-no">시간 초과</div>' +
+      '<div class="ft-verdict-time ft-no">' + q.name + ' · ' + q.s + '번줄</div>';
+    $('ft-timerfill').style.transform = 'scaleX(0)';
+    render();
+    revealId = setTimeout(next, 1600);
+  }
+
+  function reveal() {
+    fretsFor(q.s, q.pc).forEach(function (f) {
+      var c = cellAt(q.s, f);
+      if (c && !c.querySelector('.ft-mark')) mark(c, 'show', q.name);
+    });
+  }
+
+  function start() {
+    run = { active: true, n: 0, ok: 0, ms: 0, streak: 0, best: 0 };
+    $('ft-start').textContent = '세션 종료';
+    $('ft-mode').textContent = '진행 중';
+    render();
+    next();
+  }
+  function stop() {
+    run.active = false;
+    q = null;
+    clearTimers();
+    clearMarks();
+    highlightString(null);
+    $('ft-start').textContent = '세션 시작';
+    $('ft-mode').textContent = '대기 중';
+    var note = $('ft-note');
+    note.textContent = '준비';
+    note.classList.add('ft-idle');
+    $('ft-strlabel').textContent = '시작을 누르세요';
+    $('ft-hint').textContent = '문제 표시 → 해당 줄에서 그 음을 클릭';
+    $('ft-timerfill').style.transform = 'scaleX(0)';
+    render();
+  }
+
+  /* ---------- 통계 렌더 ---------- */
+  function render() {
+    $('ft-s-n').textContent = run.n;
+    $('ft-s-acc').textContent = run.n ? Math.round(run.ok / run.n * 100) + '%' : '—';
+    $('ft-s-avg').textContent = run.ok ? (run.ms / run.ok / 1000).toFixed(2) + 's' : '—';
+    $('ft-s-streak').textContent = run.best;
+
+    var list = [];
+    Object.keys(stats).forEach(function (k) {
+      var r = stats[k];
+      if (r.n < 2) return;
+      var parts = k.split('-');
+      var s = +parts[0], pc = +parts[1];
+      var err = 1 - r.ok / r.n;
+      var avg = r.ok ? r.ms / r.ok : 6000;
+      list.push({ s: s, pc: pc, score: err * 6000 + avg, avg: avg, err: err });
+    });
+    list.sort(function (a, b) { return b.score - a.score; });
+
+    var el = $('ft-weak');
+    if (list.length === 0) {
+      el.textContent = '아직 데이터가 없습니다. 세션을 한 번 돌려보세요.';
+    } else {
+      el.innerHTML = list.slice(0, 6).map(function (x) {
+        return '<code>' + nameOf(x.pc, 'sharp') + ' · ' + x.s + '번줄</code>' +
+               (x.avg / 1000).toFixed(2) + 's' +
+               (x.err > 0 ? ' · 오답 ' + Math.round(x.err * 100) + '%' : '');
+      }).join('<br>');
+    }
+    if (S.heatmap) paint();
+  }
+
+  /* ---------- 설정 UI ---------- */
+  function chip(label, pressed, onclick) {
+    var b = document.createElement('button');
+    b.className = 'ft-chip';
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    b.addEventListener('click', function () { onclick(b); });
+    return b;
+  }
+
+  function buildSettings() {
+    var sc = $('ft-strchips');
+    sc.innerHTML = '';
+    STRINGS.forEach(function (st) {
+      var on = S.strings.indexOf(st.num) !== -1;
+      sc.appendChild(chip(st.num + '번 (' + st.open + ')', on, function (b) {
+        var i = S.strings.indexOf(st.num);
+        if (i === -1) S.strings.push(st.num);
+        else if (S.strings.length > 1) S.strings.splice(i, 1);
+        else return;
+        b.setAttribute('aria-pressed', S.strings.indexOf(st.num) !== -1 ? 'true' : 'false');
+        $('ft-str-v').textContent = S.strings.length === 6
+          ? '6줄 전부' : S.strings.slice().sort().join(', ') + '번줄';
+        buildBoard();
+        if (run.active) next();
+      }));
+    });
+
+    var rc = $('ft-rangechips');
+    rc.innerHTML = '';
+    RANGES.forEach(function (r) {
+      rc.appendChild(chip(r.label + ' 프렛', S.range.id === r.id, function () {
+        S.range = r;
+        Array.prototype.forEach.call(rc.children, function (c, i) {
+          c.setAttribute('aria-pressed', RANGES[i].id === r.id ? 'true' : 'false');
+        });
+        buildBoard();
+        if (run.active) next();
+      }));
+    });
+
+    var ac = $('ft-accchips');
+    ac.innerHTML = '';
+    var accs = [
+      { id: 'none',  label: '자연음만' },
+      { id: 'sharp', label: '# 표기' },
+      { id: 'flat',  label: '♭ 표기' },
+      { id: 'both',  label: '섞어서' }
+    ];
+    accs.forEach(function (a) {
+      ac.appendChild(chip(a.label, S.accidentals === a.id, function () {
+        S.accidentals = a.id;
+        Array.prototype.forEach.call(ac.children, function (c, i) {
+          c.setAttribute('aria-pressed', accs[i].id === a.id ? 'true' : 'false');
+        });
+        paint();
+        if (run.active) next();
+      }));
+    });
+  }
+
+  $('ft-lim').addEventListener('input', function (e) {
+    var v = +e.target.value;
+    if (v > 100) {
+      S.unlimited = true;
+      $('ft-lim-v').textContent = '무제한';
+    } else {
+      S.unlimited = false;
+      S.limitMs = v * 100;
+      $('ft-lim-v').textContent = (v / 10).toFixed(1) + '초';
+    }
+    if (run.active) next();
+  });
+
+  $('ft-start').addEventListener('click', function () {
+    if (run.active) stop(); else start();
+  });
+  $('ft-heat').addEventListener('click', function (e) {
+    S.heatmap = !S.heatmap;
+    e.currentTarget.setAttribute('aria-pressed', S.heatmap ? 'true' : 'false');
+    e.currentTarget.classList.toggle('ft-primary', S.heatmap);
+    paint();
+  });
+  $('ft-names').addEventListener('click', function (e) {
+    S.showNames = !S.showNames;
+    e.currentTarget.setAttribute('aria-pressed', S.showNames ? 'true' : 'false');
+    e.currentTarget.classList.toggle('ft-primary', S.showNames);
+    clearMarks();
+    paint();
+  });
+  $('ft-reset').addEventListener('click', function () {
+    stats = {};
+    save();
+    render();
+    paint();
+    $('ft-weak').textContent = '기록을 지웠습니다.';
+  });
+
+  buildSettings();
+  buildBoard();
+  load();
+})();
+</script>
+
+</body>
+</html>
