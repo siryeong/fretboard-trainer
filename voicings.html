@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15181C">
+<meta name="description" content="트라이어드 · 셸 · 드롭2 · 드롭3 · 바레. 루트 줄별로 실제로 잡히는 보이싱만 운지 번호와 함께 보여줍니다.">
+<title>코드 보이싱 — 루트 줄별 그립</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181C'/%3E%3Cpath d='M4 10h24M4 16h24M4 22h24' stroke='%238B939C' stroke-width='1.6'/%3E%3Cpath d='M12 5v22' stroke='%23C9CDD2' stroke-width='2'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%23F0A93B'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #15181C; }
+
+:root {
+  --bg: #15181C;
+  --surface: #1D2229;
+  --surface-2: #252B33;
+  --line: #333B45;
+  --board: #2E2118;
+  --fretwire: #9AA3AC;
+  --stringcol: #C9CDD2;
+  --amber: #F0A93B;
+  --amber-dim: #6B4D1C;
+  --text: #EDEAE5;
+  --muted: #8B939C;
+  --nut-w: 32px;
+  --gutter-w: 22px;
+  --cell-w: 28px;
+
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.vc-root {
+  background: var(--bg); color: var(--text);
+  padding: 20px 16px 48px; min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+/* 지판이 화면을 쓰도록 넓게 — 프렛 폭은 여기서 결정된다 */
+.vc-wrap { max-width: 1500px; margin: 0 auto; }
+
+/* ---------- header ---------- */
+.vc-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  border-bottom: 1px solid var(--line); padding-bottom: 12px;
+}
+.vc-title {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 19px; letter-spacing: -0.01em; margin: 0;
+}
+.vc-title span { color: var(--amber); }
+.vc-nav {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase;
+  text-decoration: none; border-bottom: 1px solid transparent;
+}
+.vc-nav:hover { color: var(--amber); border-bottom-color: var(--amber); }
+.vc-navs { display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* ---------- panel / chips ---------- */
+.vc-panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: 16px 18px; margin-bottom: 14px;
+}
+.vc-field { margin-bottom: 14px; }
+.vc-field:last-child { margin-bottom: 0; }
+.vc-label {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.vc-label em { font-style: normal; color: #6E7883; letter-spacing: 0.04em; }
+.vc-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.vc-chip {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  padding: 7px 12px; border-radius: 3px; cursor: pointer; line-height: 1.2;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+  transition: border-color .12s ease, color .12s ease;
+}
+.vc-chip:hover:not(:disabled) { border-color: var(--muted); color: var(--text); }
+.vc-chip[aria-pressed="true"] {
+  background: var(--amber-dim); border-color: var(--amber); color: var(--amber);
+}
+.vc-chip:disabled { opacity: 0.3; cursor: default; }
+.vc-chip:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.vc-chip small { display: block; font-size: 9px; opacity: 0.65; letter-spacing: 0.04em; }
+
+/* ---------- summary ---------- */
+.vc-summary {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: 16px 20px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+}
+.vc-chordname {
+  font-family: 'IBM Plex Mono', monospace; font-weight: 600;
+  font-size: 40px; line-height: 1; color: var(--amber);
+  text-shadow: 0 0 26px rgba(240,169,59,0.24); letter-spacing: -0.02em;
+}
+.vc-tones { display: flex; gap: 8px; flex-wrap: wrap; }
+.vc-tone { text-align: center; }
+.vc-tone-n {
+  font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 3px; padding: 5px 10px; min-width: 42px;
+}
+.vc-tone.vc-is-root .vc-tone-n { border-color: var(--amber); color: var(--amber); }
+.vc-tone-i {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--muted); margin-top: 4px;
+}
+.vc-count { margin-left: auto; text-align: right; }
+.vc-count b {
+  font-family: 'IBM Plex Mono', monospace; font-size: 26px;
+  font-weight: 600; display: block;
+}
+.vc-count span {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.vc-count .vc-hidden {
+  display: block; text-transform: none; letter-spacing: 0.02em;
+  color: #6E7883; margin-top: 4px; max-width: 190px;
+}
+
+/* ---------- 넥 스트립 — 보이싱마다 하나씩 ---------- */
+.vc-list { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
+.vc-row {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px; align-items: center; min-width: 840px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: 9px 10px;
+}
+.vc-row.vc-ruler-row {
+  background: transparent; border-color: transparent;
+  padding-top: 0; padding-bottom: 0; align-items: end;
+}
+.vc-row-head {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--muted); margin-bottom: 5px;
+}
+.vc-row-head b { color: var(--text); font-weight: 600; }
+.vc-row-head .vc-pos { color: var(--amber); }
+.vc-row-head .vc-grip { color: #6E7883; }
+
+.vc-strip {
+  background: var(--board); border: 1px solid var(--line);
+  border-radius: 3px; position: relative;
+}
+.vc-inlays { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.vc-inlay-pad { flex: 0 0 calc(var(--gutter-w) + var(--nut-w)); }
+.vc-inlay-cell {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 34px;
+}
+.vc-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #FBF7EE 0%, #DED5C4 48%, #B4A894 100%);
+  opacity: 0.24;
+}
+.vc-srow { display: flex; align-items: stretch; position: relative; z-index: 2; }
+.vc-snum {
+  flex: 0 0 var(--gutter-w);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--muted); background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+.vc-srow.vc-rootrow .vc-snum {
+  background: var(--amber); color: #1A1206; font-weight: 600;
+}
+.vc-cell {
+  position: relative; height: 26px; min-width: var(--cell-w);
+  border-right: 2px solid var(--fretwire);
+}
+.vc-cell.vc-nut {
+  flex: 0 0 var(--nut-w); background: rgba(0,0,0,0.28);
+  border-right: 4px solid #D8DCE0;
+}
+.vc-cell::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; background: var(--stringcol); opacity: 0.32;
+}
+.vc-srow[data-string="6"] .vc-cell::after { height: 3px; opacity: 0.4; }
+.vc-srow[data-string="5"] .vc-cell::after { height: 2.5px; opacity: 0.38; }
+.vc-srow[data-string="4"] .vc-cell::after { height: 2px; opacity: 0.36; }
+.vc-srow[data-string="3"] .vc-cell::after { height: 1.5px; }
+.vc-mark {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  min-width: 22px; height: 20px; border-radius: 10px; padding: 0 6px;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+  background: #39424D; color: var(--text); z-index: 4;
+}
+.vc-mark.vc-m-root {
+  background: var(--amber); color: #1A1206;
+  box-shadow: 0 0 10px rgba(240,169,59,0.45);
+}
+.vc-mark i {
+  font-style: normal; font-size: 8px; opacity: 0.7;
+  margin-left: 3px; font-weight: 500;
+}
+/* 12프렛 위 같은 그립 — 있다는 것만 알아보게 */
+.vc-mark.vc-m-echo {
+  background: transparent; color: var(--muted);
+  border: 1px dashed #55606C; box-shadow: none;
+}
+.vc-mark.vc-m-root.vc-m-echo { color: var(--amber); border-color: var(--amber-dim); }
+
+.vc-fretnums { display: flex; }
+.vc-fretnum {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: #5C6672; text-align: center; padding-bottom: 3px;
+}
+.vc-fretnum.vc-marked { color: var(--muted); }
+
+/* ---------- 그립 상자 ---------- */
+.vc-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.vc-box-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  width: 100%; padding: 0 2px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+}
+.vc-card-type {
+  color: var(--text); font-size: 9px;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.vc-card-pos { color: var(--amber); flex: none; padding-left: 3px; }
+.vc-card-inv {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted);
+}
+.vc-box svg { display: block; width: 100%; height: auto; max-width: 104px; }
+.vc-empty {
+  font-size: 12px; color: var(--muted); padding: 18px 2px;
+  border: 1px dashed var(--line); border-radius: 4px; text-align: center;
+}
+
+.vc-foot {
+  font-size: 12px; color: var(--muted); line-height: 1.85;
+  border-top: 1px solid var(--line); padding-top: 14px; margin-top: 24px;
+}
+.vc-foot code {
+  font-family: 'IBM Plex Mono', monospace; color: var(--amber);
+  background: var(--amber-dim); padding: 1px 6px; border-radius: 2px; font-size: 11px;
+}
+.vc-foot b { color: var(--text); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 560px) {
+  .vc-chordname { font-size: 30px; }
+  .vc-summary { gap: 14px; }
+  /* 좁은 화면에서는 프렛을 줄이는 대신 목록 전체가 가로로 스크롤된다 */
+  :root { --cell-w: 22px; --nut-w: 26px; --gutter-w: 18px; }
+  .vc-row { min-width: 700px; }
+}
+</style>
+</head>
+<body>
+
+<div class="vc-root">
+<div class="vc-wrap">
+
+  <div class="vc-head">
+    <h1 class="vc-title">코드 <span>보이싱</span></h1>
+    <div class="vc-navs">
+      <a class="vc-nav" href="./index.html">지판 트레이너 →</a>
+      <a class="vc-nav" href="./curriculum.html">24주 커리큘럼 →</a>
+    </div>
+  </div>
+
+  <div class="vc-panel">
+    <div class="vc-field">
+      <div class="vc-label">루트</div>
+      <div class="vc-chips" id="vc-roots"></div>
+    </div>
+    <div class="vc-field">
+      <div class="vc-label">코드 타입</div>
+      <div class="vc-chips" id="vc-quals"></div>
+    </div>
+    <div class="vc-field">
+      <div class="vc-label">루트가 있는 줄</div>
+      <div class="vc-chips" id="vc-strings"></div>
+    </div>
+    <div class="vc-field">
+      <div class="vc-label">보이싱 종류 <em>— 연습 중인 것만 켜 두세요 · 작은 글씨는 쓰는 줄</em></div>
+      <div class="vc-chips" id="vc-forms"></div>
+    </div>
+    <div class="vc-field">
+      <div class="vc-label">손 벌림 <em>— 한 그립이 걸치는 프렛 수</em></div>
+      <div class="vc-chips" id="vc-reach"></div>
+    </div>
+    <div class="vc-field">
+      <div class="vc-label">넥 표기</div>
+      <div class="vc-chips" id="vc-modes"></div>
+    </div>
+  </div>
+
+  <div class="vc-summary">
+    <div class="vc-chordname" id="vc-name">C</div>
+    <div class="vc-tones" id="vc-tones"></div>
+    <div class="vc-count">
+      <b id="vc-total">0</b><span>표시 중</span>
+      <span class="vc-hidden" id="vc-hidden"></span>
+    </div>
+  </div>
+
+  <div class="vc-list" id="vc-list"></div>
+
+  <div class="vc-foot">
+    <b>전체</b>는 넥 지도입니다 — 루트 줄마다 대표 폼을 하나씩 쌓아, 이 코드를 넥 어디어디서 잡을 수 있는지 보여줍니다.
+    줄번호를 고르면 그 줄로 잡을 수 있는 폼이 전부 한 화면에 펼쳐집니다. 왼쪽은 손 모양, 오른쪽은 그 폼이 넥에 놓이는 자리입니다.<br>
+    상자 안 숫자는 <b>운지</b> — <code>1</code> 검지 <code>2</code> 중지 <code>3</code> 약지 <code>4</code> 새끼. 가로 막대는 한 손가락으로 여러 줄을 누르는 바레입니다.
+    <code>×</code> 뮤트, <code>○</code> 개방현. 넥 위 점의 작은 숫자도 운지입니다.<br>
+    운지는 손 모양 규칙에서 계산합니다 — 프렛이 높아지면 손가락 번호도 커지고, 손가락 쌍마다 스트레치 한계가 있고, 바레 아래에 더 낮은 프렛이 깔릴 수 없습니다.
+    표시되는 자리는 <b>그 운지가 성립하는 가장 낮은 포지션</b>입니다.
+    <code>8·20fr</code>는 같은 그립이 12프렛 위에서도 잡힌다는 뜻이고 넥에 점선으로 함께 나옵니다.
+    개방현이 섞인 자리는 12프렛 위에서 그 줄이 눌린 줄로 바뀌어 운지가 달라지므로 묶지 않고 행을 따로 냅니다.<br>
+    <b>손 벌림</b>을 좁히면 그 폭을 넘는 폼은 빠지고, 몇 개가 빠졌는지 위에 표시됩니다.
+    <b>루트 생략</b>은 7th 코드에서 루트를 뺀 폼입니다 — 3음 위에 남는 트라이어드라 이미 익힌 9개 모양 그대로입니다.
+    모든 폼은 이동 가능해서 루트를 옮기면 같은 모양 그대로 다른 코드가 됩니다.
+  </div>
+
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 음악 데이터 ================= */
+  var ORDER = [6, 5, 4, 3, 2, 1];                        // 저음 -> 고음
+  var MAX_FRET = 22;
+  var INLAY = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1, 19: 1, 21: 1 };
+
+  var SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  var FLAT  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  var ROOT_NAME = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+  var QUALS = [
+    { id: 'maj',  iv: [0, 4, 7],     suffix: '',     label: 'Major',   ko: '메이저' },
+    { id: 'min',  iv: [0, 3, 7],     suffix: 'm',    label: 'minor',   ko: '마이너' },
+    { id: 'maj7', iv: [0, 4, 7, 11], suffix: 'maj7', label: 'Major 7', ko: '메이저 7' },
+    { id: 'dom7', iv: [0, 4, 7, 10], suffix: '7',    label: 'Dom 7',   ko: '도미넌트 7' },
+    { id: 'min7', iv: [0, 3, 7, 10], suffix: 'm7',   label: 'minor 7', ko: '마이너 7' },
+    { id: 'm7b5', iv: [0, 3, 6, 10], suffix: 'm7♭5', label: 'm7♭5',    ko: '하프 디미니시' },
+    { id: 'dim7', iv: [0, 3, 6, 9],  suffix: '°7',   label: 'dim7',    ko: '디미니시 7' }
+  ];
+
+  var OPEN_ABS = { 6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64 };   // 개방현 절대 음고
+
+  /* 보이싱 카탈로그 — 실전에서 쓰는 형태만.
+     스트링셋을 고정하고 전위 수만큼만 만들기 때문에
+     "연주 가능한 전부"가 아니라 연습 단위로 이름이 붙은 폼만 나온다. */
+  /* 트라이어드 · 드롭2 · 드롭3은 "스트링셋 × 전위, 한 줄에 한 음"으로 구조가 같지만
+     쓰는 스트링셋이 서로 겹치지 않아 연습 단위로는 별개다. 칩의 작은 글씨가 그 스트링셋이다. */
+  var FORMS = [
+    { id: 'triad', label: '트라이어드', short: '트라이어드', sub: '543·432·321',
+      sets: [[5, 4, 3], [4, 3, 2], [3, 2, 1]], when: 'triad' },
+    { id: 'shell', label: '셸 R·3·7', short: '셸', sub: '643·532',
+      sets: [[6, 4, 3], [5, 3, 2]], when: 'guide' },
+    // 루트 생략은 "루트가 몇 번 줄?"의 답이 '없음'인 경우라 줄 선택기에서 고른다
+    { id: 'rootless', label: '루트 생략', short: '루트리스', alwaysOn: true,
+      sets: [[5, 4, 3], [4, 3, 2], [3, 2, 1]], when: 'seventh' },
+    { id: 'drop2', label: '드롭 2', short: '드롭2', sub: '5432·4321',
+      sets: [[5, 4, 3, 2], [4, 3, 2, 1]], when: 'seventh' },
+    { id: 'drop3', label: '드롭 3', short: '드롭3', sub: '6432·5321',
+      sets: [[6, 4, 3, 2], [5, 3, 2, 1]], when: 'seventh' },
+    { id: 'barre', label: '바레', short: '바레', sub: 'E/A 셰이프',
+      sets: null, when: 'any' }
+  ];
+
+  var IV_NAME = { 0: 'R', 3: '♭3', 4: '3', 6: '♭5', 7: '5', 9: '♭♭7', 10: '♭7', 11: '7' };
+  var INVERSION = { 0: '기본형', 3: '1전위', 4: '1전위', 6: '2전위', 7: '2전위', 9: '3전위', 10: '3전위', 11: '3전위' };
+
+  function mod12(n) { return ((n % 12) + 12) % 12; }
+  function asc(a, b) { return a - b; }
+
+  // 셸은 5음을 버리는 폼이라 5음이 완전5도인 코드에만 성립한다
+  function formApplies(form, qual) {
+    if (form.when === 'any') return true;
+    if (form.when === 'triad') return qual.iv.length === 3;
+    if (qual.iv.length !== 4) return false;
+    return form.when === 'guide' ? qual.iv.indexOf(7) !== -1 : true;
+  }
+
+  /* ---------- 보이싱 구성 ----------
+     전위 inv의 클로즈 보이싱을 쌓고, 위에서 n번째 음을 한 옥타브 내리면 드롭 n이다.
+     값은 전부 루트 기준 상대 음고(반음)이고, 낮은 음이 낮은 줄로 간다. */
+  function stack(iv, inv) {
+    var out = [iv[inv]];
+    for (var i = 1; i < iv.length; i++) {
+      var v = iv[(inv + i) % iv.length];
+      while (v <= out[out.length - 1]) v += 12;
+      out.push(v);
+    }
+    return out;
+  }
+  function drop(st, n) {
+    var out = st.slice();
+    out[out.length - n] -= 12;
+    return out.sort(asc);
+  }
+  function shapesFor(form, qual) {
+    var iv = qual.iv, out = [], i;
+    if (form.id === 'triad') for (i = 0; i < 3; i++) out.push(stack(iv, i));
+    else if (form.id === 'shell') out.push([0, iv[3], iv[1] + 12]);   // R · 7 · 3
+    // 루트를 빼면 3음 위에 쌓인 트라이어드가 남는다 (maj7→m, m7→M, 7·dim7→dim)
+    else if (form.id === 'rootless') {
+      var up = [iv[1], iv[2], iv[3]];
+      for (i = 0; i < 3; i++) out.push(stack(up, i));
+    }
+    else if (form.id === 'drop2') for (i = 0; i < 4; i++) out.push(drop(stack(iv, i), 2));
+    else if (form.id === 'drop3') for (i = 0; i < 4; i++) out.push(drop(stack(iv, i), 3));
+    return out;
+  }
+
+  /* 바레는 옥타브 중복이 있어 스택으로 안 떨어지므로, 루트가 최저음인
+     연속 스트링셋에서 짚을 수 있는 조합을 찾아 가장 꽉 찬 것만 남긴다. */
+  function barreShapes(qual) {
+    var found = [];
+    [[6, 5, 4, 3, 2, 1], [6, 5, 4, 3, 2], [6, 5, 4, 3], [5, 4, 3, 2, 1], [5, 4, 3, 2]]
+    .forEach(function (strings) {
+      var root = strings[0];
+      var opts = strings.map(function (S) {
+        var b = mod12(OPEN_ABS[S] - OPEN_ABS[root]), o = [];
+        for (var d = -1; d <= 4; d++) if (qual.iv.indexOf(mod12(b + d)) !== -1) o.push(d);
+        return o;
+      });
+      opts[0] = [0];
+      var cur = [];
+      (function dfs(i) {
+        if (i === strings.length) {
+          if (Math.max.apply(null, cur) - Math.min.apply(null, cur) > 4) return;
+          var shape = strings.map(function (S, k) { return OPEN_ABS[S] + cur[k] - OPEN_ABS[root]; });
+          var ivs = shape.map(mod12), k;
+          for (k = 0; k < qual.iv.length; k++) if (ivs.indexOf(qual.iv[k]) === -1) return;
+          if (ivs[0] !== 0) return;
+          var cnt = {};
+          for (k = 0; k < ivs.length; k++) cnt[ivs[k]] = (cnt[ivs[k]] || 0) + 1;
+          for (k in cnt) {                                  // 중복은 루트·5도만
+            var c = cnt[k], x = +k;
+            if (c > 1 && x !== 0 && x !== 7) return;
+            if (c > (x === 0 ? 3 : 2)) return;
+          }
+          found.push({ strings: strings, shape: shape, root: root,
+                       span: Math.max.apply(null, cur) - Math.min.apply(null, cur) });
+          return;
+        }
+        for (var d = 0; d < opts[i].length; d++) { cur.push(opts[i][d]); dfs(i + 1); cur.pop(); }
+      })(0);
+    });
+
+    // 줄만 더 붙은 상위 폼이 있으면 부분집합은 버린다
+    var kept = found.filter(function (v) {
+      return !found.some(function (w) {
+        if (w === v || w.strings.length <= v.strings.length) return false;
+        return v.strings.every(function (S, k) {
+          var j = w.strings.indexOf(S);
+          return j !== -1 && w.shape[j] === v.shape[k];
+        });
+      });
+    });
+    // 루트 줄별로 가장 무난한 하나씩 — E 셰이프 / A 셰이프
+    return [6, 5].map(function (r) {
+      return kept.filter(function (v) { return v.root === r; })
+                 .sort(function (a, b) { return a.span - b.span || b.strings.length - a.strings.length; })[0];
+    }).filter(Boolean);
+  }
+
+  /* ================= 운지 =================
+     손가락 1(검지)~4(새끼). 프렛이 높아지면 손가락 번호도 반드시 커지고,
+     같은 프렛에서는 저음줄 -> 고음줄 순으로 번호가 줄지 않는다.
+     한 손가락이 여러 줄을 누르려면(바레) 사이 줄이 더 낮은 프렛이면 안 된다. */
+  var STRETCH = [
+    [0, 0, 0, 0, 0],
+    [0, 0, 2, 3, 4],
+    [0, 2, 0, 2, 3],
+    [0, 3, 2, 0, 2],
+    [0, 4, 3, 2, 0]
+  ];
+
+  function fingering(frets) {
+    var notes = [], s;
+    for (s in frets) if (frets[s] > 0) notes.push({ s: +s, f: frets[s] });
+    if (!notes.length) return { fingers: {}, barres: [], score: 0 };
+    notes.sort(function (a, b) { return a.f - b.f || b.s - a.s; });
+
+    var best = null, asg = [];
+
+    function firstWith(g, upto) {
+      for (var j = 0; j < upto; j++) if (asg[j] === g) return j;
+      return -1;
+    }
+    function ok(i, g) {
+      var n = notes[i], j;
+      if (i > 0) {
+        var p = notes[i - 1], pg = asg[i - 1];
+        if (n.f > p.f) { if (g <= pg) return false; }        // 낮은 프렛이 낮은 손가락
+        else if (g < pg) return false;                        // 같은 프렛에서 손가락 교차 금지
+        if (g === pg) {                                       // 바레 연장
+          var head = firstWith(g, i);
+          if (g !== 1 && Math.abs(notes[head].s - n.s) + 1 > 3) return false;
+          var lo = Math.min(p.s, n.s), hi = Math.max(p.s, n.s);
+          for (var m = lo + 1; m < hi; m++) {
+            var mf = frets[m];
+            if (mf === undefined) continue;                   // 뮤트면 눌러도 무방
+            if (mf < n.f) return false;                       // 개방현·더 낮은 프렛은 바레에 깔린다
+          }
+        }
+      }
+      for (j = 0; j < i; j++) {                               // 스트레치
+        if (asg[j] === g) continue;
+        if (Math.abs(notes[j].f - n.f) > STRETCH[asg[j]][g]) return false;
+      }
+      return true;
+    }
+
+    (function dfs(i) {
+      if (i === notes.length) {
+        var groups = {}, k, cnt = 0, pen = 0;
+        for (k = 0; k < notes.length; k++) (groups[asg[k]] = groups[asg[k]] || []).push(k);
+        for (k in groups) {
+          cnt++;
+          if (groups[k].length > 1 && +k !== 1) pen += 1.5;   // 검지 외 바레는 덜 자연스럽다
+        }
+        var sc = cnt + pen;
+        if (best && sc >= best.score) return;
+        var fingers = {}, barres = [];
+        for (k = 0; k < notes.length; k++) fingers[notes[k].s] = asg[k];
+        for (k in groups) if (groups[k].length > 1) {
+          var ss = groups[k].map(function (x) { return notes[x].s; });
+          barres.push({
+            finger: +k, fret: notes[groups[k][0]].f,
+            top: Math.min.apply(null, ss), bottom: Math.max.apply(null, ss)
+          });
+        }
+        best = { fingers: fingers, barres: barres, score: sc };
+        return;
+      }
+      for (var g = 1; g <= 4; g++) { asg[i] = g; if (ok(i, g)) dfs(i + 1); }
+      asg.length = i;
+    })(0);
+
+    return best;
+  }
+
+  /* ================= 카탈로그 ================= */
+  function entry(form, fi, si, strings, shape) {
+    var ivs = shape.map(mod12), ri = ivs.indexOf(0);
+    return {
+      form: form, formIdx: fi, setIdx: si,
+      strings: strings, shape: shape, ivs: ivs,
+      rootString: ri === -1 ? null : strings[ri]   // 루트를 품은 가장 낮은 줄 (루트 생략이면 없음)
+    };
+  }
+
+  // 루트를 뺐을 때 남는 상단 트라이어드 이름
+  function upperTriad() {
+    var iv = S.qual.iv;
+    if (iv.length !== 4) return '';
+    var shape = [0, iv[2] - iv[1], iv[3] - iv[1]].join(',');
+    var kind = shape === '0,3,7' ? 'm' : shape === '0,4,7' ? '' : shape === '0,3,6' ? '°' : '';
+    return noteName(mod12(S.rootPc + iv[1])) + kind;
+  }
+
+  var cache = {};
+  function catalog(qual) {
+    if (cache[qual.id]) return cache[qual.id];
+    var out = [];
+    FORMS.forEach(function (form, fi) {
+      if (!formApplies(form, qual)) return;
+      if (form.id === 'barre') {
+        barreShapes(qual).forEach(function (b, si) {
+          out.push(entry(form, fi, si, b.strings, b.shape));
+        });
+        return;
+      }
+      shapesFor(form, qual).forEach(function (shape) {
+        form.sets.forEach(function (strings, si) {
+          if (strings.length !== shape.length) return;
+          out.push(entry(form, fi, si, strings, shape));
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      return a.formIdx - b.formIdx || a.setIdx - b.setIdx || a.ivs[0] - b.ivs[0];
+    });
+    cache[qual.id] = out;
+    return out;
+  }
+
+  /* 넥 위 실제 자리 + 운지. 폼은 이동 가능하므로 옥타브를 올려 가며
+     프렛 범위 · 스팬 · 운지가 전부 성립하는 가장 낮은 자리를 잡는다. */
+  function placements(v, rootPc) {
+    var found = [];
+    for (var rootAbs = 24; rootAbs <= 100; rootAbs++) {
+      if (mod12(rootAbs) !== rootPc) continue;
+      var frets = {}, lo = 99, hi = -99, bad = false;
+      for (var k = 0; k < v.strings.length; k++) {
+        var f = rootAbs + v.shape[k] - OPEN_ABS[v.strings[k]];
+        if (f < 0 || f > MAX_FRET) { bad = true; break; }
+        frets[v.strings[k]] = f;
+        if (f < lo) lo = f;
+        if (f > hi) hi = f;
+      }
+      if (bad) continue;
+      var fretted = [];
+      for (var s in frets) if (frets[s] > 0) fretted.push(frets[s]);
+      // 창과 포지션은 실제로 짚는 프렛만 본다 (개방현이 섞이면 0이 최솟값이 되어 버린다)
+      var minF = fretted.length ? Math.min.apply(null, fretted) : 0;
+      var maxF = fretted.length ? Math.max.apply(null, fretted) : 0;
+      // 그립이 걸치는 프렛 수. 줄 튜닝이 고정이라 폼마다 값이 일정하고, 자리를 옮겨도 변하지 않는다.
+      if (maxF - minF + 1 > S.reach) continue;
+      var fg = fingering(frets);
+      if (!fg) continue;
+      found.push({ frets: frets, min: lo, max: hi, minF: minF, maxF: maxF, fg: fg });
+    }
+    return found;
+  }
+
+  /* 같은 모양이 12프렛 위에서도 넥 안에 들어오면 한 카드에 함께 적는다.
+     단 개방현이 섞인 자리는 12프렛 위에서 그 줄이 눌린 줄로 바뀌어 운지가 달라지므로,
+     같은 그립으로 묶지 않고 자리마다 카드를 따로 낸다. */
+  function cardsFor(v, rootPc) {
+    var ps = placements(v, rootPc);
+    if (!ps.length) return [];
+    var open = v.strings.some(function (Sn) { return ps[0].frets[Sn] === 0; });
+    if (open) {
+      return ps.map(function (p) { p.repeats = []; return { v: v, pl: p }; });
+    }
+    ps[0].repeats = ps.slice(1);
+    return [{ v: v, pl: ps[0] }];
+  }
+
+  /* ================= 상태 ================= */
+  // 'all' = 줄마다 대표 폼 하나씩(넥 지도), 6~1 = 그 줄 전부, null = 루트 생략
+  var STRING_OPTS = ['all'].concat(ORDER, [null]);
+  var S = {
+    rootPc: 0, qual: QUALS[0], mode: 'note', reach: 4, string: 'all',
+    forms: FORMS.reduce(function (m, f) { if (!f.alwaysOn) m[f.id] = true; return m; }, {})
+  };
+
+  function useFlat() { return ROOT_NAME[S.rootPc].indexOf('♭') !== -1 || S.rootPc === 5; }
+  function noteName(pc) { return (useFlat() ? FLAT : SHARP)[pc]; }
+  function chordName() { return ROOT_NAME[S.rootPc] + S.qual.suffix; }
+  function markText(ivl) {
+    return S.mode === 'iv' ? IV_NAME[ivl] : noteName(mod12(S.rootPc + ivl));
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  /* ================= 코드 다이어그램 ================= */
+  var DG = { x0: 12, dx: 16, y0: 28, dy: 17, rows: 5, w: 104, h: 124, r: 6.2 };
+  function xOf(stringNum) { return DG.x0 + (6 - stringNum) * DG.dx; }
+
+  function diagram(v, pl) {
+    var start = pl.maxF <= DG.rows ? 1 : pl.minF;
+    var showNut = start === 1;
+    var right = xOf(1), bottom = DG.y0 + DG.rows * DG.dy;
+
+    var svg = svgEl('svg', {
+      viewBox: '0 0 ' + DG.w + ' ' + DG.h, role: 'img',
+      'aria-label': chordName() + ' ' + v.rootString + '번줄 루트 ' + v.form.short
+    });
+    for (var r = 0; r <= DG.rows; r++) {
+      var y = DG.y0 + r * DG.dy;
+      svg.appendChild(svgEl('line', {
+        x1: DG.x0, y1: y, x2: right, y2: y,
+        stroke: r === 0 && showNut ? '#D8DCE0' : '#4A5560',
+        'stroke-width': r === 0 && showNut ? 4 : 1.2
+      }));
+    }
+    ORDER.forEach(function (Sn, i) {
+      svg.appendChild(svgEl('line', {
+        x1: xOf(Sn), y1: DG.y0, x2: xOf(Sn), y2: bottom,
+        stroke: '#7C8894', 'stroke-width': 1 + (5 - i) * 0.22
+      }));
+    });
+
+    var rowOf = function (fret) { return DG.y0 + (fret - start) * DG.dy + DG.dy / 2; };
+
+    // 바레 막대를 먼저 깔고 그 위에 점을 얹는다
+    pl.fg.barres.forEach(function (b) {
+      var x1 = xOf(b.bottom), x2 = xOf(b.top), cy = rowOf(b.fret);
+      svg.appendChild(svgEl('rect', {
+        x: x1 - DG.r, y: cy - DG.r, width: (x2 - x1) + DG.r * 2, height: DG.r * 2,
+        rx: DG.r, fill: '#39424D'
+      }));
+    });
+
+    ORDER.forEach(function (Sn) {
+      var x = xOf(Sn), k = v.strings.indexOf(Sn);
+      if (k === -1) {
+        var m = svgEl('text', {
+          x: x, y: 19, 'text-anchor': 'middle', fill: '#6E7883',
+          'font-size': 11, 'font-family': 'IBM Plex Mono, monospace'
+        });
+        m.textContent = '×';
+        svg.appendChild(m);
+        return;
+      }
+      var fret = pl.frets[Sn], isRoot = v.ivs[k] === 0;
+      if (fret === 0) {
+        svg.appendChild(svgEl('circle', {
+          cx: x, cy: 15, r: 4.2, fill: 'none',
+          stroke: isRoot ? '#F0A93B' : '#8B939C', 'stroke-width': 1.5
+        }));
+        return;
+      }
+      var cy = rowOf(fret);
+      svg.appendChild(svgEl('circle', {
+        cx: x, cy: cy, r: DG.r, fill: isRoot ? '#F0A93B' : '#39424D'
+      }));
+      var t = svgEl('text', {
+        x: x, y: cy + 3, 'text-anchor': 'middle',
+        fill: isRoot ? '#1A1206' : '#EDEAE5', 'font-size': 8.5, 'font-weight': 600,
+        'font-family': 'IBM Plex Mono, monospace'
+      });
+      t.textContent = pl.fg.fingers[Sn];
+      svg.appendChild(t);
+    });
+
+    return svg;
+  }
+
+  /* ================= 넥 스트립 ================= */
+  function fretWidth(f) {
+    var p = function (n) { return 1 - Math.pow(2, -n / 12); };
+    return (p(f) - p(f - 1)) * 0.55 + (p(MAX_FRET) / MAX_FRET) * 0.45;
+  }
+  function sized(el, f) {
+    el.style.flex = fretWidth(f) + ' 1 0';
+    el.style.minWidth = 'var(--cell-w)';       // 스트립·눈금이 같은 폭 배분을 쓰도록
+    return el;
+  }
+
+  // 보이싱 하나가 넥 어디에 놓이는지 — 카드를 누르지 않아도 보이도록 폼마다 하나씩 만든다
+  function strip(v, pl) {
+    var wrap = document.createElement('div');
+    wrap.className = 'vc-strip';
+
+    var inl = document.createElement('div');
+    inl.className = 'vc-inlays';
+    var pad = document.createElement('div');
+    pad.className = 'vc-inlay-pad';
+    inl.appendChild(pad);
+    for (var f = 1; f <= MAX_FRET; f++) {
+      var c = sized(document.createElement('div'), f);
+      c.className = 'vc-inlay-cell';
+      for (var d = 0; d < (INLAY[f] || 0); d++) {
+        var dot = document.createElement('div');
+        dot.className = 'vc-dot';
+        c.appendChild(dot);
+      }
+      inl.appendChild(c);
+    }
+    wrap.appendChild(inl);
+
+    var cells = {};
+    ORDER.slice().reverse().forEach(function (Sn) {          // 1번줄이 위
+      var row = document.createElement('div');
+      row.className = 'vc-srow' + (Sn === v.rootString ? ' vc-rootrow' : '');
+      row.setAttribute('data-string', Sn);
+      var num = document.createElement('span');
+      num.className = 'vc-snum';
+      num.textContent = Sn;
+      row.appendChild(num);
+      for (var f = 0; f <= MAX_FRET; f++) {
+        var b = document.createElement('div');
+        b.className = 'vc-cell' + (f === 0 ? ' vc-nut' : '');
+        b.setAttribute('data-s', Sn);
+        b.setAttribute('data-f', f);
+        if (f > 0) sized(b, f);
+        cells[Sn + ':' + f] = b;
+        row.appendChild(b);
+      }
+      wrap.appendChild(row);
+    });
+
+    function drawAt(p, echo) {
+      v.strings.forEach(function (Sn, k) {
+        var cell = cells[Sn + ':' + p.frets[Sn]];
+        if (!cell) return;
+        var d = document.createElement('div');
+        d.className = 'vc-mark' + (v.ivs[k] === 0 ? ' vc-m-root' : '') + (echo ? ' vc-m-echo' : '');
+        d.textContent = markText(v.ivs[k]);
+        var fg = p.fg.fingers[Sn];
+        if (fg) {
+          var sub = document.createElement('i');
+          sub.textContent = fg;
+          d.appendChild(sub);
+        }
+        cell.appendChild(d);
+      });
+    }
+    drawAt(pl, false);
+    pl.repeats.forEach(function (p) { drawAt(p, true); });
+    return wrap;
+  }
+
+  // 스트립들과 같은 폭 배분을 쓰는 프렛 눈금 — 목록 맨 위에 한 번만
+  function ruler() {
+    var nums = document.createElement('div');
+    nums.className = 'vc-fretnums';
+    var sp = document.createElement('div');
+    sp.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
+    nums.appendChild(sp);
+    for (var g = 1; g <= MAX_FRET; g++) {
+      var nn = sized(document.createElement('div'), g);
+      nn.className = 'vc-fretnum' + (INLAY[g] ? ' vc-marked' : '');
+      nn.textContent = g;
+      nums.appendChild(nn);
+    }
+    return nums;
+  }
+
+  /* ================= 렌더 ================= */
+  function renderSummary(total, hidden, note) {
+    $('vc-name').textContent = chordName();
+    $('vc-total').textContent = total;
+    // 조용히 잘라내지 않는다 — 대표만 보여줄 때도, 손 벌림에 걸린 개수도 그대로 적는다
+    var msg = [];
+    if (note) msg.push(note);
+    if (hidden) msg.push(hidden + '개는 ' + S.reach + '프렛을 넘어 제외');
+    $('vc-hidden').textContent = msg.join(' · ');
+    var box = $('vc-tones');
+    box.innerHTML = '';
+    S.qual.iv.forEach(function (ivl) {
+      var d = document.createElement('div');
+      d.className = 'vc-tone' + (ivl === 0 ? ' vc-is-root' : '');
+      d.innerHTML = '<div class="vc-tone-n">' + noteName(mod12(S.rootPc + ivl)) + '</div>' +
+                    '<div class="vc-tone-i">' + IV_NAME[ivl] + '</div>';
+      box.appendChild(d);
+    });
+  }
+
+  // 지금 필터에 걸리는 보이싱 — 줄 선택 전 단계까지
+  function visible() {
+    var picked = catalog(S.qual).filter(function (v) {
+      return v.form.alwaysOn || S.forms[v.form.id];
+    });
+    var out = [], dropped = {};
+    picked.forEach(function (v) {
+      var cards = cardsFor(v, S.rootPc);
+      if (!cards.length) {                     // 손 벌림 제한에 걸린 폼 — 어느 줄 몫인지 같이 센다
+        var k = v.rootString === null ? 'none' : v.rootString;
+        dropped[k] = (dropped[k] || 0) + 1;
+      }
+      out = out.concat(cards);
+    });
+    return { list: out, dropped: dropped };
+  }
+
+  function gripText(v, pl) {
+    return ORDER.map(function (Sn) {
+      if (v.strings.indexOf(Sn) === -1) return '×';
+      return pl.frets[Sn] === 0 ? '0' : pl.frets[Sn];
+    }).join(' ');
+  }
+
+  function render() {
+    var host = $('vc-list');
+    host.innerHTML = '';
+
+    var got = visible();
+    // 루트 생략은 7th 에만 있는 모드라, 트라이어드로 바꾸면 갈 곳이 없어진다
+    if (S.string === null && !got.list.some(function (x) { return x.v.rootString === null; })) {
+      S.string = 'all';
+    }
+    syncStrings(got.list);
+
+    var list, hidden = 0, note = '';
+    if (S.string === 'all') {
+      // 루트 줄마다 대표 폼 하나씩 — 이 코드가 넥 어디어디서 잡히는지 한눈에
+      list = [];
+      ORDER.concat([null]).forEach(function (Sn) {
+        var of = got.list.filter(function (x) { return x.v.rootString === Sn; });
+        if (of.length) list.push({ x: of[0], group: Sn, more: of.length - 1 });
+      });
+      Object.keys(got.dropped).forEach(function (k) { hidden += got.dropped[k]; });
+      note = '줄마다 대표 1개씩 · 전체 ' + got.list.length + '개';
+      renderSummary(list.length, hidden, note);
+    } else {
+      list = got.list
+        .filter(function (x) { return x.v.rootString === S.string; })
+        .map(function (x) { return { x: x, group: S.string, more: 0 }; });
+      hidden = got.dropped[S.string === null ? 'none' : S.string] || 0;
+      renderSummary(list.length, hidden, '');
+    }
+
+    if (!list.length) {
+      var e = document.createElement('div');
+      e.className = 'vc-empty';
+      e.textContent = S.string === null
+        ? '루트를 생략한 폼이 없습니다. 7th 코드에서만 나옵니다.'
+        : S.string === 'all'
+          ? '표시할 폼이 없습니다. 보이싱 종류나 손 벌림을 조정해 보세요.'
+          : S.string + '번줄을 루트로 하는 폼이 없습니다. 보이싱 종류나 손 벌림을 조정해 보세요.';
+      host.appendChild(e);
+      return;
+    }
+
+    var head = document.createElement('div');
+    head.className = 'vc-row vc-ruler-row';
+    head.appendChild(document.createElement('div'));
+    head.appendChild(ruler());
+    host.appendChild(head);
+
+    var mapView = S.string === 'all';
+    list.forEach(function (item) {
+      var v = item.x.v, pl = item.x.pl;
+      var row = document.createElement('div');
+      row.className = 'vc-row';
+
+      var box = document.createElement('div');
+      box.className = 'vc-box';
+      var at = [pl].concat(pl.repeats).map(function (p) { return p.minF; });
+      var pos = at.length === 1 && at[0] === 0 ? '개방' : at.join('·') + 'fr';
+      var top = document.createElement('div');
+      top.className = 'vc-box-top';
+      top.innerHTML = '<span class="vc-card-type">' + v.form.short + '</span>' +
+                      '<span class="vc-card-pos">' + pos + '</span>';
+      box.appendChild(top);
+      box.appendChild(diagram(v, pl));
+      var inv = document.createElement('div');
+      inv.className = 'vc-card-inv';
+      inv.textContent = INVERSION[v.ivs[0]];
+      box.appendChild(inv);
+      row.appendChild(box);
+
+      // 지도 뷰에서는 줄 이름이 주인공, 한 줄만 볼 때는 폼 이름이 주인공
+      var lead = mapView
+        ? (item.group === null ? '루트 생략' : item.group + '번줄 루트')
+        : v.form.label;
+      var rest = !mapView ? INVERSION[v.ivs[0]]
+        : v.form.id === 'rootless' ? upperTriad() + ' 트라이어드'   // 폼 이름이 줄 이름과 겹친다
+        : v.form.label;
+      var parts = ['<b>' + lead + '</b>', '<span>' + rest + '</span>'];
+      if (mapView) parts.push('<span>' + INVERSION[v.ivs[0]] + '</span>');
+      parts.push('<span class="vc-pos">' + pos + '</span>');
+      parts.push('<span class="vc-grip">6~1번줄 ' + gripText(v, pl) + '</span>');
+      if (v.rootString) {
+        parts.push('<span class="vc-grip">루트 ' + v.rootString + '번줄 ' +
+                   pl.frets[v.rootString] + '프렛</span>');
+      }
+      if (item.more) parts.push('<span class="vc-grip">이 줄 ' + (item.more + 1) + '개</span>');
+
+      var right = document.createElement('div');
+      var cap = document.createElement('div');
+      cap.className = 'vc-row-head';
+      cap.innerHTML = parts.join('');
+      right.appendChild(cap);
+      right.appendChild(strip(v, pl));
+      row.appendChild(right);
+
+      host.appendChild(row);
+    });
+  }
+
+  /* ================= 설정 UI ================= */
+  function chip(html, pressed, onclick) {
+    var b = document.createElement('button');
+    b.className = 'vc-chip';
+    b.type = 'button';
+    b.innerHTML = html;
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    b.addEventListener('click', function () { onclick(b); });
+    return b;
+  }
+  function pressOnly(container, el) {
+    for (var i = 0; i < container.children.length; i++) {
+      container.children[i].setAttribute('aria-pressed', container.children[i] === el ? 'true' : 'false');
+    }
+  }
+  var CHIP_FORMS = FORMS.filter(function (f) { return !f.alwaysOn; });
+
+  // 코드 타입이 바뀌면 성립하지 않는 폼은 잠근다 (트라이어드에 셸은 없다)
+  function syncForms() {
+    var fc = $('vc-forms');
+    CHIP_FORMS.forEach(function (f, i) {
+      var b = fc.children[i], on = formApplies(f, S.qual);
+      b.disabled = !on;
+      b.setAttribute('aria-pressed', on && S.forms[f.id] ? 'true' : 'false');
+    });
+  }
+
+  // 줄별 개수를 칩에 그대로 띄운다 — 어디에 폼이 있는지 눌러보지 않아도 알게
+  function countOn(all, Sn) {
+    if (Sn === 'all') return all.length;
+    return all.filter(function (x) { return x.v.rootString === Sn; }).length;
+  }
+  function syncStrings(all) {
+    var sc = $('vc-strings');
+    STRING_OPTS.forEach(function (Sn, i) {
+      var b = sc.children[i], n = countOn(all, Sn);
+      b.innerHTML = (Sn === 'all' ? '전체' : Sn === null ? '루트 생략' : Sn + '번줄') +
+                    '<small>' + n + '개</small>';
+      b.setAttribute('aria-pressed', Sn === S.string ? 'true' : 'false');
+      b.disabled = n === 0;
+    });
+  }
+
+  (function buildControls() {
+    var rc = $('vc-roots');
+    for (var pc = 0; pc < 12; pc++) {
+      (function (pc) {
+        var alt = SHARP[pc] === FLAT[pc] ? ''
+          : '<small>' + (ROOT_NAME[pc] === SHARP[pc] ? FLAT[pc] : SHARP[pc]) + '</small>';
+        rc.appendChild(chip(ROOT_NAME[pc] + alt, pc === S.rootPc, function (b) {
+          S.rootPc = pc; pressOnly(rc, b); render();
+        }));
+      })(pc);
+    }
+
+    var qc = $('vc-quals');
+    QUALS.forEach(function (q) {
+      qc.appendChild(chip(q.label + '<small>' + q.ko + '</small>', q.id === S.qual.id, function (b) {
+        S.qual = q; pressOnly(qc, b); syncForms(); render();
+      }));
+    });
+
+    var sc = $('vc-strings');
+    STRING_OPTS.forEach(function (Sn) {
+      sc.appendChild(chip('', Sn === S.string, function (b) {
+        S.string = Sn; pressOnly(sc, b); render();
+      }));
+    });
+
+    var fc = $('vc-forms');
+    CHIP_FORMS.forEach(function (f) {
+      fc.appendChild(chip(f.label + '<small>' + f.sub + '</small>', S.forms[f.id], function (b) {
+        S.forms[f.id] = !S.forms[f.id];
+        b.setAttribute('aria-pressed', S.forms[f.id] ? 'true' : 'false');
+        render();
+      }));
+    });
+
+    var rr = $('vc-reach');
+    [{ n: 3, ko: '좁게' }, { n: 4, ko: '보통' }, { n: 5, ko: '넓게' }].forEach(function (o) {
+      rr.appendChild(chip(o.n + '프렛<small>' + o.ko + '</small>', o.n === S.reach, function (b) {
+        S.reach = o.n; pressOnly(rr, b); render();
+      }));
+    });
+
+    var mc = $('vc-modes');
+    [{ id: 'note', label: '음 이름' }, { id: 'iv', label: '인터벌' }].forEach(function (m) {
+      mc.appendChild(chip(m.label, m.id === S.mode, function (b) {
+        S.mode = m.id; pressOnly(mc, b); render();
+      }));
+    });
+  })();
+
+  syncForms();
+  render();
+})();
+</script>
+
+</body>
+</html>

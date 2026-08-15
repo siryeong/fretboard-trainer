@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="일렉 기타 3년차가 트라이어드·텐션·초견·워십 반주·블루스 솔로·속주로 넘어가기 위한 24주 자습 커리큘럼.">
+<title>지판 번역 24주</title>
+<style>
+:root{
+  --bg:#EDEBE7;
+  --card:#F7F6F3;
+  --card-2:#E4E1DA;
+  --ink:#221C17;
+  --dim:#6B6259;
+  --line:#D6D0C6;
+  --line-2:#C2BAAD;
+  --accent:#8A5D14;
+  --accent-ink:#8A5D14;
+  --accent-soft:rgba(138,93,20,.10);
+  --counter:#2F6357;
+  --counter-soft:rgba(47,99,87,.09);
+  --shadow:0 1px 0 rgba(34,28,23,.05);
+
+  --f-body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Segoe UI",sans-serif;
+  --f-mono:"SF Mono",ui-monospace,"JetBrains Mono","IBM Plex Mono",Menlo,monospace;
+  --f-num:"Bodoni 72","Didot","Playfair Display",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17120E;
+    --card:#201A15;
+    --card-2:#2A2320;
+    --ink:#EFE7DD;
+    --dim:#A0938A;
+    --line:#362C25;
+    --line-2:#473A31;
+    --accent:#E0A94A;
+    --accent-ink:#E7B75F;
+    --accent-soft:rgba(224,169,74,.13);
+    --counter:#86B0A4;
+    --counter-soft:rgba(134,176,164,.11);
+    --shadow:0 1px 0 rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17120E;
+  --card:#201A15;
+  --card-2:#2A2320;
+  --ink:#EFE7DD;
+  --dim:#A0938A;
+  --line:#362C25;
+  --line-2:#473A31;
+  --accent:#E0A94A;
+  --accent-ink:#E7B75F;
+  --accent-soft:rgba(224,169,74,.13);
+  --counter:#86B0A4;
+  --counter-soft:rgba(134,176,164,.11);
+  --shadow:0 1px 0 rgba(0,0,0,.3);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:17px;
+  line-height:1.78;
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.wrap{max-width:800px;margin:0 auto;padding:0 24px}
+p{margin:0 0 1em}
+p:last-child{margin-bottom:0}
+strong,b{font-weight:700}
+em{font-style:normal;color:var(--accent-ink);font-weight:600}
+a{color:var(--accent-ink)}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;
+  text-decoration:none;color:var(--dim);white-space:nowrap;
+  padding:5px 10px;border-radius:3px;
+}
+nav a:hover{color:var(--ink);background:var(--card-2)}
+nav a.tool{color:var(--accent-ink);margin-left:6px}
+nav a.tool:first-of-type{border-left:1px solid var(--line);padding-left:14px;margin-left:10px}
+
+/* ---- header ---- */
+header.top{padding:64px 0 44px;border-bottom:1px solid var(--line)}
+.eyebrow{
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);margin:0 0 14px;
+}
+h1{
+  font-size:clamp(34px,6.2vw,50px);line-height:1.16;margin:0 0 20px;
+  font-weight:800;letter-spacing:-.035em;text-wrap:balance;
+}
+.lede{font-size:19px;line-height:1.72;color:var(--dim);max-width:62ch}
+.lede strong{color:var(--ink)}
+
+/* ---- sections ---- */
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+h2{
+  font-size:clamp(24px,3.6vw,31px);line-height:1.28;margin:0 0 18px;
+  font-weight:800;letter-spacing:-.028em;text-wrap:balance;
+}
+h3{font-size:18.5px;line-height:1.45;margin:0 0 8px;font-weight:700;letter-spacing:-.015em}
+h4{font-size:15px;margin:0 0 6px;font-weight:700}
+
+/* ---- Q&A ---- */
+.qa{display:flex;flex-direction:column;gap:0;margin-top:28px}
+.qa > div{padding:20px 0;border-top:1px solid var(--line)}
+.qa > div:last-child{border-bottom:1px solid var(--line)}
+.q{display:flex;gap:12px;align-items:baseline;margin:0 0 8px}
+.q .mark{font-family:var(--f-mono);font-size:12px;color:var(--accent-ink);flex:none;letter-spacing:.08em}
+.q h3{margin:0}
+.a{color:var(--dim);padding-left:30px}
+.a strong{color:var(--ink)}
+.verdict{
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--accent-soft);
+  padding:2px 7px;border-radius:2px;margin-right:8px;white-space:nowrap;
+}
+
+/* ---- routine bar ---- */
+.routine{margin:26px 0 8px}
+.bar{display:flex;height:46px;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+.bar span{
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;
+  border-right:1px solid var(--line-2);color:var(--ink);
+  overflow:hidden;white-space:nowrap;
+}
+.bar span:last-child{border-right:0}
+.bar .b1{flex:10;background:var(--accent-soft)}
+.bar .b2{flex:15;background:var(--accent-soft);filter:brightness(1)}
+.bar .b3{flex:20;background:var(--counter-soft)}
+.bar .b4{flex:10;background:var(--counter-soft)}
+.bar .b5{flex:5;background:transparent;color:var(--dim)}
+.barkey{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
+.barkey b{color:var(--ink);font-weight:600}
+
+/* ---- generic list ---- */
+ul.clean{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+ul.clean li{padding-left:20px;position:relative}
+ul.clean li::before{
+  content:"";position:absolute;left:0;top:.72em;
+  width:6px;height:6px;background:var(--accent);border-radius:1px;
+}
+ul.clean li.no::before{background:var(--dim);opacity:.45;transform:rotate(45deg)}
+
+/* ---- phase ---- */
+.phase-head{display:flex;gap:22px;align-items:flex-start;margin-bottom:34px}
+.numeral{
+  font-family:var(--f-num);font-size:74px;line-height:.8;
+  color:var(--accent);flex:none;letter-spacing:-.02em;
+  font-weight:400;
+}
+.phase-head .lede{font-size:17px;margin-top:10px}
+
+.weeks{display:flex;flex-direction:column}
+.week{display:grid;grid-template-columns:76px 1fr;gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.week:last-child{border-bottom:1px solid var(--line)}
+.wk{
+  font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;
+  color:var(--dim);padding-top:3px;font-variant-numeric:tabular-nums;
+}
+.week p{color:var(--dim);margin-bottom:.7em}
+.week p strong{color:var(--ink)}
+
+.drill{
+  background:var(--card-2);border:1px solid var(--line);border-radius:2px;
+  padding:12px 14px;margin-top:12px !important;font-size:15.5px;line-height:1.7;
+}
+.drill .tag{
+  display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent-ink);margin-bottom:5px;
+}
+
+.checkpoint{
+  margin-top:28px;padding:18px 20px;border-radius:3px;
+  background:var(--counter-soft);border:1px solid color-mix(in srgb,var(--counter) 30%,transparent);
+}
+.checkpoint .tag{
+  display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--counter);margin-bottom:6px;
+}
+.checkpoint p{margin:0;font-size:16px}
+
+/* ---- songs ---- */
+.songs{margin-top:32px}
+.songs h4{
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:14px;font-weight:400;
+}
+.song{display:grid;grid-template-columns:1fr;gap:2px;padding:13px 0;border-top:1px solid var(--line)}
+.song:last-child{border-bottom:1px solid var(--line)}
+.song .t{font-weight:700;font-size:16px}
+.song .t i{font-style:normal;color:var(--dim);font-weight:400}
+.song .why{font-size:15px;color:var(--dim);line-height:1.65}
+
+/* ---- diagrams ---- */
+figure{margin:32px 0 0}
+figcaption{
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:16px;
+}
+.dgrid{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.dcell{
+  flex:1 1 0;min-width:132px;background:var(--card);border:1px solid var(--line);
+  border-radius:3px;padding:12px 8px 10px;text-align:center;
+}
+.dcell .dname{font-family:var(--f-mono);font-size:12px;color:var(--ink);margin-bottom:2px}
+.dcell .dsub{font-family:var(--f-mono);font-size:10.5px;color:var(--dim);margin-bottom:8px}
+svg .fret{stroke:var(--line-2);stroke-width:1}
+svg .nut{stroke:var(--ink);stroke-width:3}
+svg .str{stroke:var(--line-2);stroke-width:1}
+svg .dot{fill:var(--accent)}
+svg .dotlbl{fill:var(--bg);font-family:var(--f-mono);font-size:8.5px;text-anchor:middle;font-weight:600}
+svg .mute{stroke:var(--dim);stroke-width:1.4;opacity:.7}
+svg .fnum{fill:var(--dim);font-family:var(--f-mono);font-size:9px;text-anchor:end}
+
+/* ---- blues grid ---- */
+.blues{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:22px 0 0;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+.blues div{
+  padding:15px 8px;text-align:center;font-family:var(--f-mono);font-size:14px;
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--card);
+}
+.blues div:nth-child(4n){border-right:0}
+.blues div:nth-child(n+9){border-bottom:0}
+.blues div.turn{color:var(--accent-ink);background:var(--accent-soft)}
+.blues small{display:block;font-size:9.5px;color:var(--dim);letter-spacing:.08em;margin-top:2px}
+
+/* ---- number table ---- */
+.tablewrap{overflow-x:auto;margin:22px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:460px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);font-weight:400;border-bottom:1px solid var(--line-2);
+}
+td:first-child{font-family:var(--f-mono);color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{color:var(--dim)}
+
+/* ---- tools ---- */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden;margin-top:24px}
+.tool{background:var(--card);padding:18px}
+.tool h4{margin-bottom:4px}
+.tool p{font-size:14.5px;color:var(--dim);line-height:1.62;margin:0}
+.tool .own{
+  display:inline-block;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;
+  color:var(--accent-ink);background:var(--accent-soft);padding:1px 6px;border-radius:2px;margin-left:6px;
+  vertical-align:2px;
+}
+
+/* ---- glossary ---- */
+.gcat{
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-ink);font-weight:400;margin:40px 0 0;
+}
+.gcat:first-of-type{margin-top:28px}
+dl{margin:0}
+dl > div{
+  display:grid;grid-template-columns:186px 1fr;gap:20px;
+  padding:15px 0;border-top:1px solid var(--line);
+}
+dl > div:last-child{border-bottom:1px solid var(--line)}
+dt{font-weight:700;font-size:15.5px;line-height:1.5}
+dt span{
+  display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--dim);
+  font-weight:400;letter-spacing:.02em;margin-top:2px;
+}
+dd{margin:0;color:var(--dim);font-size:15.5px;line-height:1.68}
+dd b{color:var(--ink);font-weight:600}
+.where{
+  display:inline-block;font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;
+  color:var(--accent-ink);background:var(--accent-soft);
+  padding:1px 6px;border-radius:2px;margin-left:6px;vertical-align:1px;white-space:nowrap;
+}
+
+/* ---- final ---- */
+footer{padding:48px 0 72px}
+.review{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-top:22px}
+.review div{border-top:2px solid var(--accent);padding-top:12px}
+.review span{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:var(--dim);display:block;margin-bottom:5px}
+.review p{font-size:15.5px;margin:0}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .phase-head{gap:14px}
+  .numeral{font-size:52px}
+  .week{grid-template-columns:1fr;gap:6px}
+  dl > div{grid-template-columns:1fr;gap:5px}
+  .a{padding-left:0}
+  .blues{grid-template-columns:repeat(2,1fr)}
+  .blues div:nth-child(4n){border-right:1px solid var(--line)}
+  .blues div:nth-child(2n){border-right:0}
+  .blues div:nth-child(n+9){border-bottom:1px solid var(--line)}
+  .blues div:nth-child(n+11){border-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a href="#read">진단</a>
+    <a href="#answers">4가지 질문</a>
+    <a href="#routine">일일 루틴</a>
+    <a href="#p1">01 트라이어드</a>
+    <a href="#p2">02 텐션 · 초견</a>
+    <a href="#p3">03 블루스 솔로</a>
+    <a href="#speed">속주 트랙</a>
+    <a href="#tools">도구</a>
+    <a href="#never">하지 말 것</a>
+    <a href="#glossary">용어 풀이</a>
+    <a class="tool" href="./index.html">지판 트레이너 ↗</a>
+    <a class="tool" href="./voicings.html">코드 보이싱 ↗</a>
+  </div>
+</nav>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">24주 자습 커리큘럼 · 일렉 기타 4년차 진입</p>
+    <h1>아는 화성학을<br>지판으로 옮기는 24주</h1>
+    <p class="lede">파워코드 · 오픈코드 · 하이코드 · 펜타토닉까지 온 사람이 <strong>코드 초견, 텐션, 트라이어드, 워십 반주, 블루스 솔로 메이킹, 속주</strong>로 넘어가기 위한 단계별 계획. 하루 60분 기준, 주 6일.</p>
+  </div>
+</header>
+
+<section id="read">
+  <div class="wrap">
+    <p class="eyebrow">진단</p>
+    <h2>병목은 이론이 아니라 번역이다</h2>
+    <p>피아노 반주 1년에서 다이아토닉 · ii-V-I · 텐션 · 세컨더리 도미넌트 · 리하모니까지 가져왔다면, 화성학 지식은 이미 4~5년차 기타리스트 평균을 넘는다. 지금 막힌 지점은 <strong>그 지식이 지판 위 좌표로 변환되지 않는 것</strong> 하나다.</p>
+    <p>피아노는 C-E-G가 눈에 그대로 보인다. 기타는 같은 C가 지판에 여섯 군데 있고, 지금까지 그걸 <em>셰이프 암기</em>로 우회해 왔다. 오픈코드·바레코드·펜타토닉 박스는 전부 "구성음을 몰라도 소리가 나는" 형태다. 그래서 셰이프 밖으로 한 발만 나가면 아무것도 안 나온다.</p>
+    <p>다음 단계로 넘어간다는 건 결국 <strong>셰이프 재생에서 구성음 생성으로 바꾸는 일</strong>이다. 그리고 원하는 여섯 가지는 서로 다른 여섯 개의 공부가 아니라, 뿌리 두 개에서 갈라진다.</p>
+
+    <ul class="clean" style="margin-top:24px">
+      <li><strong>뿌리 A — 지판 위의 코드톤 지도.</strong> 트라이어드 → 7th → 텐션 순으로 쌓인다. 코드 초견, 텐션 코드, 트라이어드, 워십 반주, 블루스 솔로의 코드 체인지 따라가기가 <em>전부 여기서 나온다</em>. 여섯 중 다섯이 같은 뿌리다.</li>
+      <li><strong>뿌리 B — 양손 싱크로나이제이션.</strong> 속주만 여기서 나온다. A와 진도가 무관하므로 1주차부터 24주 내내 매일 별도로 돌린다.</li>
+    </ul>
+
+    <p style="margin-top:24px">그래서 이 커리큘럼은 <strong>트랙 A(8주 × 3단계)</strong>와 <strong>트랙 B(24주 상시)</strong> 두 줄로 매일 병행한다. 트랙 A는 순서가 중요해서 건너뛰면 무너지고, 트랙 B는 순서보다 누적 일수가 중요하다.</p>
+  </div>
+</section>
+
+<section id="answers">
+  <div class="wrap">
+    <p class="eyebrow">직답</p>
+    <h2>화성학? 지판? 코드? 스케일?</h2>
+    <p class="lede" style="font-size:17px">네 개를 다 하면 24주가 아니라 3년이 걸린다. 지금 상태에서 투자 대비 효율 순서는 명확하다.</p>
+
+    <div class="qa">
+      <div>
+        <div class="q"><span class="mark">Q1</span><h3>화성학을 더 공부해야 하나?</h3></div>
+        <div class="a">
+          <p><span class="verdict">거의 불필요</span>새 이론을 파는 건 지금 가장 낮은 우선순위다. 이미 가진 것으로 24주를 다 채울 수 있다. 추가로 필요한 건 딱 세 덩어리이고, 각각 한두 시간이면 개념이 끝난다.</p>
+          <ul class="clean">
+            <li><strong>어베일러블 텐션 / 어보이드 노트</strong> — 어떤 텐션이 어느 코드에 붙는가. Phase 2에서 바로 쓴다.</li>
+            <li><strong>모달 인터체인지</strong> — ♭VII, ♭VI, IV의 마이너화. 락과 워십에 상시로 나오는데 다이아토닉만으로는 설명이 안 되는 코드들이다.</li>
+            <li><strong>코드-스케일 대응</strong> — 이 코드 위에 어느 음이 살아 있는가. Phase 3 솔로용.</li>
+          </ul>
+          <p style="margin-top:12px">책을 처음부터 정독하지 말고, 위 세 항목만 필요할 때 찾아 읽는다. 나머지 시간은 전부 지판에 쓴다.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="q"><span class="mark">Q2</span><h3>지판을 암기해야 하나?</h3></div>
+        <div class="a">
+          <p><span class="verdict">필수 · 1순위</span>단 두 층으로 나눠서 한다. 이걸 안 하면 나머지 전부가 안 된다.</p>
+          <ul class="clean">
+            <li><strong>층 1 · 음 이름.</strong> 6·5·4번 줄 12프렛까지는 생각 없이 나와야 한다. 나머지 줄은 옥타브 셰이프로 유도해도 충분하고, 반복하면 저절로 붙는다. <em>이미 만들어 둔 지판 트레이너가 정확히 이 층을 위한 도구다</em> — 매일 3분, 그 이상은 낭비.</li>
+            <li><strong>층 2 · 인터벌 셰이프.</strong> 루트를 기준으로 3, ♭3, 5, ♭7, 7, 9가 손 모양 어디에 있는지. 음 이름보다 이쪽이 실전 자산이다. 12키를 따로 외울 필요가 없어지기 때문이다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="q"><span class="mark">Q3</span><h3>코드를 외워야 하나?</h3></div>
+        <div class="a">
+          <p><span class="verdict">카탈로그 암기는 실패</span>코드북을 통째로 외우는 방식은 3년차에서 정확히 무너지는 방법이다. 조합이 무한하기 때문이다. 대신 <strong>스트링셋 × 자리바꿈</strong>으로 만들어내는 법을 익히면 그립은 저절로 생긴다.</p>
+          <p>실제로 외울 것은 <strong>트라이어드 9개(스트링셋 3 × 전위 3)</strong>와 <strong>7th 셸 3종(maj7 / 7 / m7)</strong>뿐이다. 여기에 텐션 하나씩 얹는 규칙만 알면 수백 개 보이싱이 파생된다. Phase 1과 2가 정확히 이 작업이다.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="q"><span class="mark">Q4</span><h3>스케일을 외워야 하나?</h3></div>
+        <div class="a">
+          <p><span class="verdict">지금은 손해</span>메이저 스케일 5포지션 박스를 기계적으로 외우는 건 지금 시점에 하면 오히려 후퇴한다. 펜타토닉이 이미 "박스로만 도는" 상태인데 박스를 더 늘리는 셈이기 때문이다.</p>
+          <p>순서를 뒤집는다. <strong>펜타토닉(이미 됨) → 코드톤 → 그 사이를 채우는 스케일</strong>. 코드톤이 지판에 박히면 스케일은 코드톤 사이의 경과음으로 자동 정리되고, 모드 이름을 외울 일도 거의 없어진다. Phase 3에서 이 순서대로 간다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="routine">
+  <div class="wrap">
+    <p class="eyebrow">실행 프레임</p>
+    <h2>하루 60분, 다섯 블록</h2>
+    <p>한 가지를 오래 붙잡는 것보다 <strong>짧게 섞는 편(인터리빙)</strong>이 장기 기억에 유리하다. 블록마다 타이머를 걸고, 시간이 되면 못 끝냈어도 넘어간다.</p>
+
+    <div class="routine">
+      <div class="bar">
+        <span class="b1">테크닉 10′</span>
+        <span class="b2">지판 드릴 15′</span>
+        <span class="b3">과제곡 20′</span>
+        <span class="b4">즉흥 10′</span>
+        <span class="b5">5′</span>
+      </div>
+      <div class="barkey">
+        <span><b>테크닉</b> 트랙 B · 메트로놈 필수</span>
+        <span><b>지판 드릴</b> 그 주 트랙 A 과제</span>
+        <span><b>과제곡</b> Phase별 곡</span>
+        <span><b>즉흥</b> 백킹 트랙 위</span>
+        <span><b>마지막 5′</b> 1분 녹음 + BPM 기록</span>
+      </div>
+    </div>
+
+    <p style="margin-top:26px"><strong>30분만 낼 수 있는 날</strong> — 테크닉 7 / 지판 드릴 10 / 과제곡 13. 즉흥은 주말에 몰아서 40분.<br>
+    <strong>90분 낼 수 있는 날</strong> — 위 배분에 <em>초견 15분</em>을 통째로 추가한다. 초견은 시간이 남을 때 붙이는 게 아니라 별도 블록이어야 는다.</p>
+
+    <h3 style="margin-top:34px">지켜야 하는 규칙 다섯</h3>
+    <ul class="clean">
+      <li><strong>항상 메트로놈.</strong> 클릭 없이 되는 속도는 아직 익힌 게 아니다. 그루브 훈련이 필요하면 2박·4박에만 클릭을 둔다.</li>
+      <li><strong>BPM 승강 규칙을 숫자로 정한다.</strong> 3회 연속 무실수면 +4 BPM, 실수가 나면 −8 BPM. "느리게 정확히"는 슬로건이 아니라 이 규칙이다.</li>
+      <li><strong>매일 1분 녹음.</strong> 주 1회 몰아 듣는다. 가장 저평가된 연습이고, 자기 연주의 실제 문제는 치는 중에는 절대 안 들린다.</li>
+      <li><strong>한 주제 20분 초과 금지.</strong> 40분 몰아치기보다 20분 × 이틀이 남는다.</li>
+      <li><strong>주 6일, 하루는 완전히 쉰다.</strong> 손과 기억 둘 다 쉬는 날에 정리된다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="p1">
+  <div class="wrap">
+    <div class="phase-head">
+      <span class="numeral">01</span>
+      <div>
+        <p class="eyebrow">1–8주 · 트랙 A</p>
+        <h2 style="margin-bottom:0">지판을 코드톤 지도로 바꾼다</h2>
+        <p class="lede">트라이어드가 이 커리큘럼 전체의 토대다. 워십 반주의 상단 보이싱, 텐션 코드의 뼈대, 블루스 솔로의 타겟 노트가 전부 여기서 파생된다. 여기서 서두르면 뒤가 전부 무너진다.</p>
+      </div>
+    </div>
+
+    <div class="weeks">
+      <div class="week">
+        <div class="wk">W1–2</div>
+        <div>
+          <h3>메이저 트라이어드 3 스트링셋 × 3 전위</h3>
+          <p>1-2-3번 줄, 2-3-4번 줄, 3-4-5번 줄. 각 세트에서 근음 · 1전위 · 2전위. 총 9개 셰이프이고 <strong>이 커리큘럼에서 통째로 외우는 것은 이게 거의 전부</strong>다.</p>
+          <div class="drill"><span class="tag">Drill</span>C에서 시작해 4도 진행으로 12키 순환(C→F→B♭→E♭…). 한 키당 9개 셰이프. 셰이프를 옮기지 말고 <strong>매번 루트를 찾아서</strong> 새로 짚는다. 옮기면 셰이프 암기로 되돌아간다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W3–4</div>
+        <div>
+          <h3>마이너 트라이어드 · 다이아토닉 수평 이동</h3>
+          <p>마이너를 같은 방식으로. dim / aug는 소리만 확인하고 넘어간다(빈도가 낮다). 이번 2주의 핵심은 따로 있다.</p>
+          <div class="drill"><span class="tag">Drill</span>스트링셋 하나를 고정하고, 한 키의 <strong>다이아토닉 7개 코드를 지판 위로 수평 이동</strong>. C키 1-2-3번 줄이면 C–Dm–Em–F–G–Am–Bdim을 3프렛부터 15프렛까지. 이 드릴 하나가 워십 반주 실전의 90%다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W5–6</div>
+        <div>
+          <h3>보이스 리딩 — 가장 가까운 자리로</h3>
+          <p>코드가 바뀔 때 손을 크게 옮기지 않고, 공통음은 남기고 나머지만 최소 거리로 움직인다. 피아노에서 이미 아는 개념이니 <strong>지판에서 손으로 재현하는 것만</strong> 하면 된다.</p>
+          <div class="drill"><span class="tag">Drill</span>I–V–vi–IV를 각 스트링셋에서 <strong>3프렛 범위를 벗어나지 않고</strong> 연주. 전위를 골라야만 가능해진다. 이게 되면 트라이어드가 셰이프가 아니라 음으로 보이기 시작한 것이다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W7–8</div>
+        <div>
+          <h3>sus2 · sus4 · add9 · 슬래시 코드</h3>
+          <p>트라이어드의 3음을 2도나 4도로 바꾸거나(sus), 9음을 얹거나(add9), 베이스만 다른 음으로 두는 것(슬래시). <strong>현대 워십 일렉 사운드의 정체가 정확히 이 네 가지</strong>이고, 전부 Phase 1 트라이어드에서 한 손가락 움직인 결과다.</p>
+          <div class="drill"><span class="tag">Drill</span>같은 진행을 세 번 반주한다. ① 트라이어드만 ② sus/add9 섞어서 ③ 슬래시 베이스로 하행 라인 만들기(C–C/B–Am–Am/G). 딜레이(점8분)를 걸고 하면 실제 사운드가 나온다.</div>
+        </div>
+      </div>
+    </div>
+
+    <figure>
+      <figcaption>Fig. 1 — C 메이저 트라이어드 · 1·2·3번 줄</figcaption>
+      <div class="dgrid" id="fig1"></div>
+    </figure>
+
+    <div class="songs">
+      <h4>Phase 1 과제곡</h4>
+      <div class="song"><span class="t">Oceans <i>— Hillsong United</i></span><span class="why">일렉 파트가 거의 전부 상단 트라이어드 + 딜레이다. 워십 세션 사운드의 표준 교재.</span></div>
+      <div class="song"><span class="t">Goodness of God <i>— Bethel Music</i></span><span class="why">sus/add9 보이싱과 패드형 백킹. W7–8 과제와 정확히 맞물린다.</span></div>
+      <div class="song"><span class="t">국내 콘티 곡 1개 <i>— 마커스 / 어노인팅 / J-US 중</i></span><span class="why">실제로 섬기게 될 레퍼토리에서 하나. 원키와 반음 올린 키 두 가지로 준비한다.</span></div>
+      <div class="song"><span class="t">Le Freak <i>— Chic (Nile Rodgers)</i></span><span class="why">트라이어드 커팅의 원형. 워십과 정반대 장르지만 손에 붙는 트라이어드는 같다.</span></div>
+      <div class="song"><span class="t">Gravity <i>— John Mayer</i></span><span class="why">트라이어드 + 더블스톱 + 리듬/리드 동시 처리. Phase 3의 예고편 역할.</span></div>
+    </div>
+
+    <div class="checkpoint">
+      <span class="tag">8주차 체크포인트</span>
+      <p>랜덤한 키를 말하면 <strong>3초 안에</strong> 세 스트링셋 어디서든 메이저·마이너 트라이어드를 세 전위로 짚는다. 그리고 I–V–vi–IV를 세 곳에서 손을 거의 안 옮기고 연주한다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p2">
+  <div class="wrap">
+    <div class="phase-head">
+      <span class="numeral">02</span>
+      <div>
+        <p class="eyebrow">9–16주 · 트랙 A</p>
+        <h2 style="margin-bottom:0">4성부, 텐션, 그리고 초견</h2>
+        <p class="lede">트라이어드에 음 하나를 더하면 7th, 거기서 하나 더가 텐션이다. 피아노에서 아는 251과 리하모니가 이 단계에서 지판으로 그대로 넘어온다. 가장 빠르게 실력 차이가 체감되는 구간.</p>
+      </div>
+    </div>
+
+    <div class="weeks">
+      <div class="week">
+        <div class="wk">W9–10</div>
+        <div>
+          <h3>셸 보이싱 — R · 3 · 7</h3>
+          <p>5음을 버리고 근음 · 3음 · 7음만 남긴 3성부. 코드의 성격을 결정하는 건 3음과 7음이므로 <strong>이 셋만으로 코드가 완전히 들린다</strong>. 6번줄 루트와 5번줄 루트 두 벌.</p>
+          <div class="drill"><span class="tag">Drill</span>ii–V–I을 셸로만, 12키 4도 순환. 손 위치를 5프렛 안에 가둔다. 재즈 컴핑의 뼈대이자 다음 주 텐션의 발판이다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W11–12</div>
+        <div>
+          <h3>텐션 얹기 — 9 · 11 · 13</h3>
+          <p>셸 위에 텐션 하나만 추가한다. 이론은 이미 알고 있으니 <strong>지판에서 그 음이 어디인지</strong>만 해결하면 된다. 어보이드 노트도 여기서 정리한다.</p>
+          <div class="drill"><span class="tag">Drill</span>코드 타입별 어베일러블 텐션을 손으로 확인. <strong>maj7 → 9, 13</strong>(11은 어보이드, ♯11로) / <strong>m7 → 9, 11, 13</strong>(도리안일 때) / <strong>7 → 9, 13</strong>, 도미넌트면 <strong>♭9 ♯9 ♭13</strong>도 가능. 같은 251을 텐션 없이 → 텐션 하나 → 알터드로 세 번.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W13–14</div>
+        <div>
+          <h3>Drop 2 보이싱</h3>
+          <p>1-2-3-4번 줄과 2-3-4-5번 줄의 4성부 클로즈 보이싱. 전위 4개씩. 여기까지 오면 <strong>리하모니를 실제로 손으로 칠 수 있다</strong> — 피아노에서 알던 걸 처음으로 기타에서 쓰는 순간.</p>
+          <div class="drill"><span class="tag">Drill</span>ii–V–I을 Drop 2로, 위 성부(가장 높은 음)가 <strong>계단식으로 내려오도록</strong> 전위를 골라 연결. 멜로디를 의식하는 컴핑이 여기서 시작된다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W15–16</div>
+        <div>
+          <h3>코드 초견 집중</h3>
+          <p>초견은 지식이 아니라 별도의 기술이라, 따로 시간을 떼지 않으면 절대 늘지 않는다. 하루 10분, <strong>처음 보는 차트로만</strong>. 같은 차트를 두 번 보지 않는다.</p>
+          <div class="drill"><span class="tag">Drill</span>규칙 하나 — <strong>절대 멈추지 않는다.</strong> 틀려도 다음 마디로 간다. 초견은 정확도 훈련이 아니라 흐름 유지 훈련이다. 난이도는 3단계로 올린다. ① 루트만 온음표 ② 트라이어드 + 기본 스트로크 ③ 전위·텐션까지.</div>
+        </div>
+      </div>
+    </div>
+
+    <figure>
+      <figcaption>Fig. 2 — 7th 셸 보이싱 · 6번줄 루트 C</figcaption>
+      <div class="dgrid" id="fig2"></div>
+    </figure>
+    <figure>
+      <figcaption>Fig. 3 — 텐션 · 5번줄 루트 C</figcaption>
+      <div class="dgrid" id="fig3"></div>
+    </figure>
+
+    <h3 style="margin-top:44px">워십 세션 반주의 실전 언어 — 내슈빌 넘버</h3>
+    <p>워십 팀에서 키는 인도자에 따라 매주 바뀐다. 코드 이름으로 외우면 매번 다시 외워야 하지만, <strong>도수로 적으면 키가 바뀌어도 그대로</strong>다. 콘티를 받으면 제일 먼저 숫자로 다시 적는 습관을 들인다.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>넘버</th><th>Key of C</th><th>Key of E</th><th>성격</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="k">C</td><td class="k">E</td><td class="k">중심</td></tr>
+          <tr><td>2−</td><td class="k">Dm</td><td class="k">F♯m</td><td class="k">ii, 251의 출발</td></tr>
+          <tr><td>3−</td><td class="k">Em</td><td class="k">G♯m</td><td class="k">1의 대리</td></tr>
+          <tr><td>4</td><td class="k">F</td><td class="k">A</td><td class="k">워십에서 최다 빈도</td></tr>
+          <tr><td>5</td><td class="k">G</td><td class="k">B</td><td class="k">도미넌트</td></tr>
+          <tr><td>6−</td><td class="k">Am</td><td class="k">C♯m</td><td class="k">6−4−1−5 진행의 축</td></tr>
+          <tr><td>♭7</td><td class="k">B♭</td><td class="k">D</td><td class="k">모달 인터체인지, 락·워십 상시</td></tr>
+          <tr><td>4/5 · 1/3</td><td class="k">F/G · C/E</td><td class="k">A/B · E/G♯</td><td class="k">슬래시, 상승감 만들기</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="songs">
+      <h4>Phase 2 과제곡</h4>
+      <div class="song"><span class="t">Autumn Leaves</span><span class="why">메이저 251과 마이너 251이 번갈아 나오는 교과서. 셸 → Drop 2 → 텐션 순으로 <strong>같은 곡을 세 번 다르게</strong> 반주하는 게 과제다.</span></div>
+      <div class="song"><span class="t">Fly Me to the Moon</span><span class="why">거의 전곡이 4도 순환. 셸 보이싱 12키 순환 드릴의 실전판.</span></div>
+      <div class="song"><span class="t">Blue Bossa</span><span class="why">중간에 키가 바뀐다. 보이스 리딩이 안 되면 전환부에서 반드시 끊긴다 — 진단용으로 좋다.</span></div>
+      <div class="song"><span class="t">워십 콘티 한 세트 <i>— 4곡</i></span><span class="why">실전 형태 그대로. 원키와 한 음 옮긴 키 두 가지로 준비하고, 반드시 내슈빌 넘버로 적어서 본다.</span></div>
+      <div class="song"><span class="t">Slow Dancing in a Burning Room <i>— John Mayer</i></span><span class="why">텐션 보이싱과 리드를 한 손에서 처리한다. Phase 2와 3을 잇는 곡.</span></div>
+    </div>
+
+    <div class="checkpoint">
+      <span class="tag">16주차 체크포인트</span>
+      <p>처음 보는 팝·워십 차트를 <strong>원키와 다른 키 양쪽에서</strong> 멈추지 않고 반주한다. 251이 나오면 셸·Drop 2·텐션 세 방식 중 아무거나 즉시 선택할 수 있다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p3">
+  <div class="wrap">
+    <div class="phase-head">
+      <span class="numeral">03</span>
+      <div>
+        <p class="eyebrow">17–24주 · 트랙 A</p>
+        <h2 style="margin-bottom:0">펜타토닉에서 솔로 메이킹으로</h2>
+        <p class="lede">"펜타는 되는데 다 비슷하게 들린다"의 원인은 손가락이 아니라 <strong>코드가 안 들리는 것</strong>이다. Phase 1–2에서 만든 코드톤 지도를 솔로에 그대로 가져다 쓴다.</p>
+      </div>
+    </div>
+
+    <div class="weeks">
+      <div class="week">
+        <div class="wk">W17–18</div>
+        <div>
+          <h3>코드 체인지 타겟팅</h3>
+          <p>12마디 블루스에서 I7 · IV7 · V7의 아르페지오를 <strong>한 포지션 안에서</strong> 찾는다. 펜타 박스를 벗어나지 않고 그 안의 코드톤에 색을 입히는 작업이다.</p>
+          <div class="drill"><span class="tag">Drill</span>딱 하나만 한다 — <strong>코드가 바뀌는 그 순간에 3음이나 ♭7음을 짚는다.</strong> 나머지 마디는 아무렇게나 쳐도 된다. 이 하나로 "코드가 들리는 솔로"가 된다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W19–20</div>
+        <div>
+          <h3>메이저 ↔ 마이너 펜타 스위치</h3>
+          <p>블루스의 밝고 어두운 낙차는 대부분 이 전환에서 나온다. I7에서 메이저 펜타로 열고, IV7로 가면 마이너 펜타로 어둡게. 여기에 블루노트(♭5), B.B. 박스, 앨버트 킹 박스를 얹는다.</p>
+          <div class="drill"><span class="tag">Drill</span>같은 12마디를 세 코러스. ① 마이너 펜타만 ② 메이저 펜타만 ③ 코드 따라 스위치. 세 번째가 확실히 다르게 들려야 한다.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W21–22</div>
+        <div>
+          <h3>프레이징 — 솔로를 "만드는" 단계</h3>
+          <p>여기가 진짜 솔로 메이킹이다. 음 선택이 아니라 <strong>모티프 · 반복 · 변형 · 공간</strong>의 문제다. 잘 치는데 지루한 솔로는 전부 이 단계를 건너뛴 결과다.</p>
+          <div class="drill"><span class="tag">Drill</span>두 가지를 번갈아 한다. ① <strong>4마디에 음 6개만</strong> — 제한이 프레이징을 만든다. ② <strong>모티프 하나를 만들고 세 번 변형</strong> — 리듬만 유지하고 음정 바꾸기, 음정만 유지하고 리듬 바꾸기, 시작음 옮기기.</div>
+        </div>
+      </div>
+      <div class="week">
+        <div class="wk">W23–24</div>
+        <div>
+          <h3>마이너 블루스 + 251, 그리고 확장</h3>
+          <p>마이너 블루스에는 ii–V가 들어온다. <strong>Phase 2에서 만든 화성 감각이 솔로에서 처음으로 쓰이는 지점</strong>이고, 피아노 배경이 있는 사람에게 가장 유리한 구간이다. 여기서 믹솔리디안·도리안으로 자연스럽게 넓어진다.</p>
+          <div class="drill"><span class="tag">Drill</span>릭을 외우지 말고 <strong>분해</strong>한다. 마음에 드는 릭 하나 → 리듬만 남기기 → 음정만 남기기 → 다른 코드에서 시작하기. 릭 100개 수집보다 릭 5개 분해가 낫다.</div>
+        </div>
+      </div>
+    </div>
+
+    <figure>
+      <figcaption>Fig. 4 — 12마디 블루스 · 타겟팅할 지점</figcaption>
+      <div class="blues">
+        <div>I7<small>1</small></div><div>IV7<small>2 QUICK IV</small></div><div>I7<small>3</small></div><div>I7<small>4</small></div>
+        <div class="turn">IV7<small>5 ♭7 타겟</small></div><div>IV7<small>6</small></div><div>I7<small>7</small></div><div>I7<small>8</small></div>
+        <div class="turn">V7<small>9 3음 타겟</small></div><div>IV7<small>10</small></div><div>I7<small>11</small></div><div class="turn">V7<small>12 턴어라운드</small></div>
+      </div>
+      <p style="margin-top:14px;font-size:15px;color:var(--dim)">강조된 세 마디가 코드 체인지가 가장 크게 들리는 지점이다. W17–18에서는 <strong>이 세 곳에서만</strong> 코드톤을 짚으면 된다.</p>
+    </figure>
+
+    <h3 style="margin-top:44px">솔로 메이킹을 습관으로 만드는 방법</h3>
+    <ul class="clean">
+      <li><strong>매일 8마디만 즉흥 → 녹음.</strong> 다음 날 그중 좋았던 2마디만 골라 발전시킨다. 매일 새로 시작하면 아무것도 안 쌓인다.</li>
+      <li><strong>먼저 부르고 그다음 친다.</strong> 손이 아는 것 말고 귀가 아는 것을 쳐야 자기 언어가 된다. 부를 수 없는 프레이즈는 아직 자기 것이 아니다.</li>
+      <li><strong>루퍼나 DAW로 자기 반주 위에 솔로.</strong> 남의 백킹 트랙만 쓰면 코드를 안 듣게 된다. 자기가 친 반주 위에서는 반드시 듣게 된다.</li>
+    </ul>
+
+    <div class="songs">
+      <h4>Phase 3 과제곡</h4>
+      <div class="song"><span class="t">Pride and Joy <i>— Stevie Ray Vaughan</i></span><span class="why">셔플 리듬과 리드를 동시에. 블루스 기타의 기본기가 전부 들어 있다.</span></div>
+      <div class="song"><span class="t">The Thrill Is Gone <i>— B.B. King</i></span><span class="why">마이너 블루스. 음 하나의 무게와 공간을 배우는 데 이보다 나은 교재가 없다.</span></div>
+      <div class="song"><span class="t">Hide Away <i>— Freddie King</i></span><span class="why">블루스 어휘의 사전. 여기 나오는 프레이즈들이 이후 모든 블루스의 재료가 된다.</span></div>
+      <div class="song"><span class="t">Still Got the Blues <i>— Gary Moore</i></span><span class="why">마이너 251 위의 솔로. <strong>화성학을 아는 사람에게 가장 보상이 큰 곡</strong> — 왜 그 음이 그 자리에 있는지가 전부 설명된다. W23–24의 목표곡.</span></div>
+      <div class="song"><span class="t">Robben Ford 라이브 아무거나</span><span class="why">블루스에 텐션과 도리안이 섞이는 지점. Phase 2에서 배운 것이 솔로로 넘어가는 모범 사례.</span></div>
+    </div>
+
+    <div class="checkpoint">
+      <span class="tag">24주차 체크포인트</span>
+      <p>처음 듣는 블루스 백킹에 12마디 세 코러스를 즉흥으로 친다. 조건 두 개 — <strong>녹음을 들었을 때 코드 체인지가 들릴 것</strong>, 그리고 <strong>세 코러스가 서로 다르게 전개될 것</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="speed">
+  <div class="wrap">
+    <p class="eyebrow">트랙 B · 1–24주 매일</p>
+    <h2>속주는 별도 트랙으로 돌린다</h2>
+    <p>속주가 안 되는 이유는 왼손이 느려서가 아니라 <strong>양손 싱크로나이제이션이 어긋나서</strong>다. 빠르게 치면 지저분해지는 건 정확히 이 문제이고, 이건 화성 진도와 무관하므로 1주차부터 24주 내내 매일 10분씩 따로 돌린다. Phase를 기다릴 필요가 없다.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>시간</th><th>항목</th><th>초점</th></tr></thead>
+        <tbody>
+          <tr><td>2′</td><td>크로매틱 싱크로 1234</td><td class="k">한 음당 피킹 정확히 1회. 60 → 120 BPM 16분음표</td></tr>
+          <tr><td>3′</td><td>줄 넘김 얼터네이트</td><td class="k">무너지는 지점은 항상 여기다. 아웃사이드·인사이드 둘 다</td></tr>
+          <tr><td>3′</td><td>스케일 시퀀스</td><td class="k">3연음, 4연음, 3도 스킵</td></tr>
+          <tr><td>2′</td><td>목표 프레이즈</td><td class="k">실제 곡의 안 되는 한 소절만</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="clean" style="margin-top:26px">
+      <li><strong>BPM 로그는 선택이 아니다.</strong> 주차별 최고 BPM을 적는다. 안 적으면 늘었는지 모르고, 모르면 안 는다.</li>
+      <li><strong>레가토와 이코노미 피킹은 Phase 3쯤 추가.</strong> 얼터네이트가 안정되기 전에 손대면 둘 다 어정쩡해진다.</li>
+      <li><strong>Troy Grady의 <i>Cracking the Code</i>를 본다.</strong> 피킹이 안 되는 원인이 손목 각도와 이스케이프 모션이라는 걸 밝힌 자료로, 속주에서 이것만큼 판을 바꾼 교재가 없다. 연습량을 늘리기 전에 이걸 먼저 본다.</li>
+      <li><strong>실전 순서</strong> — Ozzy <i>Crazy Train</i> 솔로 → Paul Gilbert 스트링 스키핑 → Racer X / Yngwie 시퀀스. 곡 없이 연습만 하면 속도가 음악이 되지 않는다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <p class="eyebrow">도구</p>
+    <h2>이 여섯 개면 충분하다</h2>
+    <div class="tools">
+      <div class="tool">
+        <h4>지판 트레이너<span class="own">보유</span></h4>
+        <p>이미 만들어 둔 것. Phase 1 내내 매일 3분. 6·5·4번 줄 → 전체 줄 → 12–22프렛 구간 순으로 범위를 넓힌다. 약점 히트맵이 붉은 곳이 그날 드릴의 키다.</p>
+      </div>
+      <div class="tool">
+        <h4>iRealPro</h4>
+        <p>차트 수천 곡과 자동 백킹. 초견 · 251 순환 · 블루스 즉흥이 전부 여기서 돌아간다. 유료지만 이 커리큘럼에서 가장 값어치 있는 지출.</p>
+      </div>
+      <div class="tool">
+        <h4>메트로놈 앱</h4>
+        <p>2·4박에만 클릭을 둘 수 있는 것으로. Pro Metronome, Soundbrenner 등. 이 기능 하나가 그루브를 만든다.</p>
+      </div>
+      <div class="tool">
+        <h4>속도 조절 카피 도구</h4>
+        <p>Transcribe!, Amazing Slow Downer, Moises. 특히 Moises는 파트 분리가 되어 기타만 빼거나 남길 수 있다.</p>
+      </div>
+      <div class="tool">
+        <h4>루퍼 또는 DAW</h4>
+        <p>자기 반주 위에 솔로하기 위한 것. 페달이 없으면 GarageBand로 충분하다. Phase 3에서 필수.</p>
+      </div>
+      <div class="tool">
+        <h4>녹음 — 폰이면 된다</h4>
+        <p>음질은 상관없다. 매일 1분, 주 1회 몰아 듣기. 장비를 사기 전에 이것부터 한다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="never">
+  <div class="wrap">
+    <p class="eyebrow">안티패턴</p>
+    <h2>3년차가 정체하는 이유</h2>
+    <ul class="clean">
+      <li class="no"><strong>스케일 5포지션부터 외우기.</strong> 박스가 하나 늘 뿐이다. 코드톤이 먼저다.</li>
+      <li class="no"><strong>릭 수집.</strong> 100개 모아도 자기 언어가 되지 않는다. 5개를 분해하는 게 낫다.</li>
+      <li class="no"><strong>메트로놈 없는 속주 연습.</strong> 빨라지는 게 아니라 <em>흐트러지는 속도</em>가 빨라진다.</li>
+      <li class="no"><strong>이펙터나 기타로 문제 풀기.</strong> 위 여섯 항목 중 장비가 해결해 주는 건 하나도 없다.</li>
+      <li class="no"><strong>곡을 완주하지 않고 넘어가기.</strong> Phase마다 <strong>끝까지 친 곡 최소 2개</strong>를 남긴다. 이게 실력의 유일한 증거다.</li>
+      <li class="no"><strong>화성학 책 정독.</strong> 필요한 챕터만 그때그때. 이미 아는 걸 다시 읽느라 지판 연습 시간을 잃는 게 지금 가장 큰 위험이다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="wrap">
+    <p class="eyebrow">부록</p>
+    <h2>용어 풀이</h2>
+    <p>이 문서에서 설명 없이 쓴 기타 고유 용어들. <strong>다이아토닉 · 251 · 세컨더리 도미넌트 · 리하모니 · 음정</strong>처럼 피아노에서 이미 익힌 화성 용어는 넣지 않았다. 대괄호는 그 용어가 나오는 위치.</p>
+
+    <h3 class="gcat">보이싱 · 코드</h3>
+    <dl>
+      <div>
+        <dt>스트링셋<span>string set</span></dt>
+        <dd>보이싱을 잡는 줄 묶음. 3성부는 1·2·3 / 2·3·4 / 3·4·5번 줄, 4성부는 여기에 4·5·6번 줄이 더해진다. 같은 코드라도 어느 셋에서 잡느냐에 따라 음역과 성격이 달라진다.<span class="where">W1–2</span></dd>
+      </div>
+      <div>
+        <dt>전위 · 자리바꿈<span>inversion</span></dt>
+        <dd>구성음은 그대로 두고 맨 아래 음만 바꾼 것. 트라이어드는 3개(근음 위치 · 1전위 · 2전위), 4성부는 4개. 피아노와 개념은 같지만 <b>기타는 스트링셋마다 새로 만들어야 한다</b>.<span class="where">W1–2</span></dd>
+      </div>
+      <div>
+        <dt>클로즈 보이싱<span>close voicing</span></dt>
+        <dd>구성음을 한 옥타브 안에 촘촘히 쌓은 형태. 피아노에서는 한 손으로 잡히지만 기타에서는 손에 잘 안 들어와, 이걸 벌린 Drop 보이싱을 쓴다.</dd>
+      </div>
+      <div>
+        <dt>Drop 2<span>drop 2 voicing</span></dt>
+        <dd>클로즈 보이싱에서 <b>위에서 두 번째 성부를 한 옥타브 내린 것</b>. 구성음은 그대로고 옥타브만 바뀐다. 인접한 4줄에 정확히 맞아떨어져 기타 컴핑의 주력이 된다.<span class="where">W13–14</span></dd>
+      </div>
+      <div>
+        <dt>셸 보이싱<span>shell voicing</span></dt>
+        <dd>5음을 버리고 <b>근음 · 3음 · 7음</b>만 남긴 3성부. 코드의 성격은 3음과 7음이 결정하므로 이 셋만으로 코드가 완전히 들린다.<span class="where">W9–10</span></dd>
+      </div>
+      <div>
+        <dt>보이스 리딩<span>voice leading</span></dt>
+        <dd>코드가 바뀔 때 각 성부가 최소 거리로 움직이도록 전위를 고르는 것. 공통음은 그대로 두고 나머지만 반음·온음으로 옮긴다. 손이 지판을 크게 뛰지 않게 되는 부수 효과가 크다.<span class="where">W5–6</span></dd>
+      </div>
+      <div>
+        <dt>어보이드 노트<span>avoid note</span></dt>
+        <dd>그 코드 위에서 <b>붙잡고 있으면</b> 화성을 흐리는 음. 코드톤 바로 반음 위에 있는 음이 대개 여기 해당한다(maj7의 11음 등). 스쳐 가는 경과음으로는 문제없다.<span class="where">W11–12</span></dd>
+      </div>
+      <div>
+        <dt>sus2 · sus4</dt>
+        <dd>트라이어드의 3음을 2도나 4도로 바꾼 것. 장·단조가 사라져 색이 모호해지는데, <b>그 모호함이 현대 워십 사운드의 핵심</b>이다.<span class="where">W7–8</span></dd>
+      </div>
+      <div>
+        <dt>add9</dt>
+        <dd>7음 없이 9음만 얹은 것. add9와 9의 차이는 7음의 유무 하나다.<span class="where">W7–8</span></dd>
+      </div>
+      <div>
+        <dt>슬래시 코드<span>slash chord</span></dt>
+        <dd>C/E처럼 베이스만 따로 지정한 코드. 베이스를 계단식으로 움직여 진행에 방향감을 만든다(C–C/B–Am–Am/G).<span class="where">W7–8</span></dd>
+      </div>
+      <div>
+        <dt>컴핑<span>comping</span></dt>
+        <dd>솔로나 보컬 뒤에서 코드로 받쳐주는 연주. 음 선택보다 <b>리듬과 공간</b>이 실력을 가른다.<span class="where">W9–10</span></dd>
+      </div>
+    </dl>
+
+    <h3 class="gcat">화성 · 스케일</h3>
+    <dl>
+      <div>
+        <dt>모달 인터체인지<span>modal interchange</span></dt>
+        <dd>같은 으뜸음의 다른 조성에서 코드를 빌려오는 것. C장조에 ♭VII(B♭)이나 ♭VI(A♭)이 나오는 경우가 대표적이다. <b>락과 워십에 상시로 나오는데 다이아토닉만으로는 설명이 안 되는</b> 코드들이 대개 이것이다.<span class="where">Q1</span></dd>
+      </div>
+      <div>
+        <dt>알터드<span>altered</span></dt>
+        <dd>도미넌트 코드의 텐션을 반음 변화시킨 것(♭9 · ♯9 · ♯11 · ♭13). 해결 직전 긴장을 최대로 끌어올릴 때 쓴다.<span class="where">W11–12</span></dd>
+      </div>
+      <div>
+        <dt>믹솔리디안 · 도리안<span>mixolydian · dorian</span></dt>
+        <dd>도미넌트 7 코드에 대응하는 스케일이 믹솔리디안(메이저에서 7음만 반음 내림), m7 코드에 대응하는 것이 도리안(마이너에서 6음을 반음 올림). <b>모드 이름을 외우기보다 "메이저·마이너에서 한 음 바꾼 것"으로 보면 된다.</b><span class="where">W23–24</span></dd>
+      </div>
+    </dl>
+
+    <h3 class="gcat">솔로 · 프레이징</h3>
+    <dl>
+      <div>
+        <dt>코드톤 타겟팅<span>chord tone targeting</span></dt>
+        <dd>코드가 바뀌는 순간에 그 코드의 구성음, 특히 <b>3음이나 ♭7음</b>을 짚는 것. 나머지 마디는 펜타로 채워도 이것 하나로 "코드가 들리는 솔로"가 된다.<span class="where">W17–18</span></dd>
+      </div>
+      <div>
+        <dt>블루노트<span>blue note</span></dt>
+        <dd>마이너 펜타토닉에 더해 쓰는 ♭5음. 스쳐 지나가야 맛이 나고, 붙잡으면 그냥 불협으로 들린다.<span class="where">W19–20</span></dd>
+      </div>
+      <div>
+        <dt>B.B. 박스 · 앨버트 킹 박스</dt>
+        <dd>마이너 펜타 박스 바깥에서 <b>메이저 3음과 6음</b>을 쓰는 자리들. B.B. 박스는 밝게 노래하는 소리, 앨버트 킹 박스는 크게 밴딩해 쥐어짜는 소리를 낸다. 블루스 솔로가 펜타 박스에 갇히지 않게 해주는 첫 탈출구.<span class="where">W19–20</span></dd>
+      </div>
+      <div>
+        <dt>퀵 IV<span>quick IV / quick change</span></dt>
+        <dd>12마디 블루스 2마디째에 IV7으로 잠깐 갔다 오는 관용구. 안 쓰는 버전도 많아서 <b>밴드와 미리 맞춰야 한다</b>.<span class="where">Fig. 4</span></dd>
+      </div>
+      <div>
+        <dt>턴어라운드<span>turnaround</span></dt>
+        <dd>12마디의 마지막 한두 마디에서 다음 코러스로 되돌아가게 만드는 진행. 보통 V7으로 끝내 다시 첫 마디로 이어붙인다.<span class="where">Fig. 4</span></dd>
+      </div>
+      <div>
+        <dt>모티프<span>motif</span></dt>
+        <dd>솔로의 재료가 되는 짧은 프레이즈 한 조각. <b>반복하고 변형해야 솔로가 "전개"된다.</b> 좋은 솔로와 지루한 솔로의 차이가 대부분 여기서 갈린다.<span class="where">W21–22</span></dd>
+      </div>
+      <div>
+        <dt>오디에이션<span>audiation</span></dt>
+        <dd>소리를 내기 전에 머릿속에서 먼저 듣는 것. "부를 수 없는 프레이즈는 아직 자기 것이 아니다"라는 원리의 이름이다.<span class="where">W21–22</span></dd>
+      </div>
+    </dl>
+
+    <h3 class="gcat">테크닉</h3>
+    <dl>
+      <div>
+        <dt>싱크로나이제이션<span>synchronization</span></dt>
+        <dd>왼손이 프렛을 누르는 순간과 오른손이 줄을 튕기는 순간을 맞추는 것. <b>빠르게 치면 지저분해지는 원인이 거의 전부 여기</b>이고, 왼손 속도 문제인 경우는 드물다.<span class="where">트랙 B</span></dd>
+      </div>
+      <div>
+        <dt>아웃사이드 · 인사이드 피킹</dt>
+        <dd>줄을 넘어갈 때 피크가 두 줄의 바깥으로 도는지(아웃사이드), 두 줄 사이에 갇히는지(인사이드). <b>인사이드가 훨씬 어렵고, 속주가 무너지는 지점이 대개 여기</b>다.<span class="where">트랙 B</span></dd>
+      </div>
+      <div>
+        <dt>이스케이프 모션<span>escape motion</span></dt>
+        <dd>피크가 줄을 통과한 뒤 다음 줄로 넘어가려고 줄 평면에서 빠져나오는 움직임. Troy Grady가 정리한 개념으로, <b>이 각도가 안 맞으면 연습량을 늘려도 속도가 안 는다</b>.<span class="where">트랙 B</span></dd>
+      </div>
+      <div>
+        <dt>레가토 · 이코노미 피킹</dt>
+        <dd>레가토는 피킹 없이 해머링·풀링으로 잇는 주법, 이코노미는 줄을 넘어갈 때 피크 방향을 유지해 움직임을 줄이는 방식. 둘 다 <b>얼터네이트가 안정된 뒤</b>에 손대야 한다.<span class="where">트랙 B</span></dd>
+      </div>
+      <div>
+        <dt>스트링 스키핑<span>string skipping</span></dt>
+        <dd>줄을 하나 이상 건너뛰며 치는 것. 음정 도약이 커져 스케일을 훑는 소리와 확연히 다르게 들린다.<span class="where">트랙 B</span></dd>
+      </div>
+      <div>
+        <dt>시퀀스<span>sequence</span></dt>
+        <dd>스케일을 일정한 패턴으로 잘라 반복하는 것. 3연음, 4연음, 3도 스킵 등. 스케일을 위아래로만 훑는 연습보다 실전에 가깝다.<span class="where">트랙 B</span></dd>
+      </div>
+    </dl>
+
+    <h3 class="gcat">연습법</h3>
+    <dl>
+      <div>
+        <dt>드릴<span>drill</span></dt>
+        <dd>한 가지 동작만 떼어내 <b>생각 없이 나올 때까지</b> 반복하는 훈련. 곡 연습과 목적이 다르다 — 곡은 결과물을 완성하는 것이고, 드릴은 능력 하나를 손에 박는 것이다.</dd>
+      </div>
+      <div>
+        <dt>인터리빙<span>interleaving</span></dt>
+        <dd>한 주제를 오래 붙잡는 대신 여러 주제를 짧게 섞는 방식. <b>연습 중에는 덜 되는 것처럼 느껴지지만 장기 기억에는 유리하다.</b> 하루 루틴을 다섯 블록으로 쪼갠 이유.<span class="where">일일 루틴</span></dd>
+      </div>
+      <div>
+        <dt>초견<span>sight-reading</span></dt>
+        <dd>처음 보는 악보나 코드 차트를 바로 연주하는 것. <b>정확도가 아니라 흐름 유지가 목표</b>라, 틀려도 멈추지 않는 게 유일한 규칙이다.<span class="where">W15–16</span></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="eyebrow">주간 리뷰</p>
+    <h2>매주 일요일, 세 문장</h2>
+    <p class="lede" style="font-size:17px">노트 한 줄이면 된다. 24주 뒤에 이 기록이 커리큘럼보다 더 쓸모 있어진다.</p>
+    <div class="review">
+      <div><span>01</span><p>이번 주 <strong>새로 지판에 박힌 것</strong>은 무엇인가</p></div>
+      <div><span>02</span><p>녹음을 들었을 때 <strong>가장 거슬린 지점</strong>은 어디인가</p></div>
+      <div><span>03</span><p>다음 주 <strong>BPM 목표</strong>는 얼마인가</p></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const SP=20, FY=26, PADL=26, PADT=22, PADR=12, PADB=10;
+
+  function svgEl(t,a){const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+
+  function diagram(spec){
+    const F = spec.frets || 5, start = spec.startFret;
+    const w = PADL + 5*SP + PADR, h = PADT + F*FY + PADB;
+    const svg = svgEl("svg",{viewBox:`0 0 ${w} ${h}`, width:w, height:h, role:"img","aria-label":spec.name+" "+spec.sub});
+    const xOf = s => PADL + (6-s)*SP;
+
+    for(let i=0;i<=F;i++){
+      const y = PADT + i*FY;
+      svg.appendChild(svgEl("line",{x1:PADL,y1:y,x2:PADL+5*SP,y2:y,class:(start===1&&i===0)?"nut":"fret"}));
+    }
+    for(let s=1;s<=6;s++){
+      const x = xOf(s);
+      svg.appendChild(svgEl("line",{x1:x,y1:PADT,x2:x,y2:PADT+F*FY,class:"str"}));
+    }
+    const fn = svgEl("text",{x:PADL-8,y:PADT+FY*0.5+3,class:"fnum"});
+    fn.textContent = start; svg.appendChild(fn);
+
+    (spec.mute||[]).forEach(s=>{
+      const x=xOf(s), y=PADT-10, r=3.5;
+      svg.appendChild(svgEl("line",{x1:x-r,y1:y-r,x2:x+r,y2:y+r,class:"mute"}));
+      svg.appendChild(svgEl("line",{x1:x-r,y1:y+r,x2:x+r,y2:y-r,class:"mute"}));
+    });
+
+    (spec.dots||[]).forEach(d=>{
+      const x=xOf(d.s), y=PADT+(d.f-start+0.5)*FY;
+      svg.appendChild(svgEl("circle",{cx:x,cy:y,r:9,class:"dot"}));
+      const t=svgEl("text",{x:x,y:y+3,class:"dotlbl"});
+      t.textContent=d.l; svg.appendChild(t);
+    });
+    return svg;
+  }
+
+  function render(id, specs){
+    const host=document.getElementById(id); if(!host) return;
+    specs.forEach(sp=>{
+      const cell=document.createElement("div"); cell.className="dcell";
+      const n=document.createElement("div"); n.className="dname"; n.textContent=sp.name;
+      const s=document.createElement("div"); s.className="dsub"; s.textContent=sp.sub;
+      cell.appendChild(n); cell.appendChild(s); cell.appendChild(diagram(sp));
+      host.appendChild(cell);
+    });
+  }
+
+  render("fig1",[
+    {name:"C", sub:"근음 위치", startFret:3, mute:[6,5,4],
+     dots:[{s:3,f:5,l:"R"},{s:2,f:5,l:"3"},{s:1,f:3,l:"5"}]},
+    {name:"C / E", sub:"1전위", startFret:7, mute:[6,5,4],
+     dots:[{s:3,f:9,l:"3"},{s:2,f:8,l:"5"},{s:1,f:8,l:"R"}]},
+    {name:"C / G", sub:"2전위", startFret:11, mute:[6,5,4],
+     dots:[{s:3,f:12,l:"5"},{s:2,f:13,l:"R"},{s:1,f:12,l:"3"}]}
+  ]);
+
+  render("fig2",[
+    {name:"Cmaj7", sub:"R · 7 · 3", startFret:7, mute:[5,2,1],
+     dots:[{s:6,f:8,l:"R"},{s:4,f:9,l:"7"},{s:3,f:9,l:"3"}]},
+    {name:"C7", sub:"R · ♭7 · 3", startFret:7, mute:[5,2,1],
+     dots:[{s:6,f:8,l:"R"},{s:4,f:8,l:"♭7"},{s:3,f:9,l:"3"}]},
+    {name:"Cm7", sub:"R · ♭7 · ♭3", startFret:7, mute:[5,2,1],
+     dots:[{s:6,f:8,l:"R"},{s:4,f:8,l:"♭7"},{s:3,f:8,l:"♭3"}]}
+  ]);
+
+  render("fig3",[
+    {name:"Cmaj9", sub:"R · 3 · 7 · 9", startFret:1, mute:[6,1],
+     dots:[{s:5,f:3,l:"R"},{s:4,f:2,l:"3"},{s:3,f:4,l:"7"},{s:2,f:3,l:"9"}]},
+    {name:"C13", sub:"R · ♭7 · 3 · 13", startFret:1, mute:[6,4],
+     dots:[{s:5,f:3,l:"R"},{s:3,f:3,l:"♭7"},{s:2,f:5,l:"3"},{s:1,f:5,l:"13"}]},
+    {name:"C7♯9", sub:"R · 3 · ♭7 · ♯9", startFret:1, mute:[6,1],
+     dots:[{s:5,f:3,l:"R"},{s:4,f:2,l:"3"},{s:3,f:3,l:"♭7"},{s:2,f:4,l:"♯9"}]}
+  ]);
+})();
+</script>
+</body>
+</html>

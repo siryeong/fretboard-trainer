@@ -42,7 +42,8 @@ html, body { height: 100%; margin: 0; background: #15181C; }
   -webkit-font-smoothing: antialiased;
 }
 
-.ft-wrap { max-width: 860px; margin: 0 auto; }
+/* 지판이 화면을 쓰도록 넓게. 보드는 컨테이너를 채우고 min-width 아래로만 가로 스크롤. */
+.ft-wrap { max-width: 1800px; margin: 0 auto; }
 
 /* ---------- header ---------- */
 .ft-head {
@@ -59,6 +60,13 @@ html, body { height: 100%; margin: 0; background: #15181C; }
   font-family: 'IBM Plex Mono', monospace; font-size: 11px;
   color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase;
 }
+.ft-headright { display: flex; gap: 16px; align-items: baseline; }
+.ft-nav {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase;
+  text-decoration: none; border-bottom: 1px solid transparent;
+}
+.ft-nav:hover { color: var(--amber); border-bottom-color: var(--amber); }
 
 /* ---------- prompt ---------- */
 .ft-prompt {
@@ -287,7 +295,13 @@ html, body { height: 100%; margin: 0; background: #15181C; }
   font-weight: 500; font-size: 13px;
 }
 input[type=range].ft-range {
-  width: 100%; accent-color: var(--amber); height: 20px;
+  width: 100%; accent-color: var(--amber); height: 20px; display: block;
+}
+input[type=range].ft-range + input[type=range].ft-range { margin-top: 2px; }
+.ft-range-ends {
+  display: flex; justify-content: space-between;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: var(--muted); margin-top: 2px;
 }
 .ft-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .ft-chip {
@@ -350,7 +364,11 @@ input[type=range].ft-range {
 
   <div class="ft-head">
     <h1 class="ft-title">지판 <span>트레이너</span></h1>
-    <div class="ft-sub" id="ft-mode">대기 중</div>
+    <div class="ft-headright">
+      <div class="ft-sub" id="ft-mode">대기 중</div>
+      <a class="ft-nav" href="./voicings.html">코드 보이싱 →</a>
+      <a class="ft-nav" href="./curriculum.html">24주 커리큘럼 →</a>
+    </div>
   </div>
 
   <div class="ft-prompt">
@@ -412,8 +430,12 @@ input[type=range].ft-range {
     </div>
 
     <div class="ft-field">
-      <div class="ft-label"><span>프렛 범위</span></div>
-      <div class="ft-chips" id="ft-rangechips"></div>
+      <div class="ft-label"><span>프렛 범위</span><b id="ft-range-v">0 – 12 프렛</b></div>
+      <input type="range" class="ft-range" id="ft-fmin" min="0" max="22" step="1" value="0"
+             aria-label="시작 프렛">
+      <input type="range" class="ft-range" id="ft-fmax" min="0" max="22" step="1" value="12"
+             aria-label="끝 프렛">
+      <div class="ft-range-ends"><span>0 · 개방현</span><span>22</span></div>
     </div>
 
     <div class="ft-field">
@@ -443,19 +465,11 @@ input[type=range].ft-range {
   ];
   var MAX_FRET = 22;                                   // 표준 22프렛 넥
   var INLAY = { 3:1, 5:1, 7:1, 9:1, 12:2, 15:1, 17:1, 19:1, 21:1 };
-  var RANGES = [
-    { id: '0-22', min: 0,  max: 22, label: '전체 0–22' },
-    { id: '0-12', min: 0,  max: 12, label: '0–12' },
-    { id: '12-22', min: 12, max: 22, label: '12–22' },
-    { id: '5-12', min: 5,  max: 12, label: '5–12' },
-    { id: '7-17', min: 7,  max: 17, label: '7–17' }
-  ];
-
   var S = {
     limitMs: 5000,
     unlimited: false,
     strings: [1, 2, 3, 4, 5, 6],
-    range: RANGES[1],
+    range: { min: 0, max: 12 },
     accidentals: 'both',   // 'none' | 'sharp' | 'flat' | 'both'
     heatmap: false,
     showNames: false
@@ -890,19 +904,6 @@ input[type=range].ft-range {
       }));
     });
 
-    var rc = $('ft-rangechips');
-    rc.innerHTML = '';
-    RANGES.forEach(function (r) {
-      rc.appendChild(chip(r.label + ' 프렛', S.range.id === r.id, function () {
-        S.range = r;
-        Array.prototype.forEach.call(rc.children, function (c, i) {
-          c.setAttribute('aria-pressed', RANGES[i].id === r.id ? 'true' : 'false');
-        });
-        buildBoard();
-        if (run.active) next();
-      }));
-    });
-
     var ac = $('ft-accchips');
     ac.innerHTML = '';
     var accs = [
@@ -922,6 +923,20 @@ input[type=range].ft-range {
       }));
     });
   }
+
+  /* 프렛 범위 — 끌어서 넘기면 반대쪽을 밀고 간다 */
+  function applyRange(moved) {
+    var lo = $('ft-fmin'), hi = $('ft-fmax');
+    if (+lo.value > +hi.value) {
+      if (moved === 'min') hi.value = lo.value; else lo.value = hi.value;
+    }
+    S.range = { min: +lo.value, max: +hi.value };
+    $('ft-range-v').textContent = S.range.min + ' – ' + S.range.max + ' 프렛';
+    buildBoard();
+    if (run.active) next();
+  }
+  $('ft-fmin').addEventListener('input', function () { applyRange('min'); });
+  $('ft-fmax').addEventListener('input', function () { applyRange('max'); });
 
   $('ft-lim').addEventListener('input', function (e) {
     var v = +e.target.value;
