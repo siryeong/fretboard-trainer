@@ -731,10 +731,22 @@ html, body { height: 100%; margin: 0; background: #15181C; }
   }
 
   /* ================= 넥 스트립 ================= */
-  function fretWidth(f) {
+  /* 프렛별 flex-grow.
+     실제 스케일(2^-n/12)을 따르되 하이프렛이 지나치게 좁아지지 않게 완화하고,
+     합을 MAX_FRET 으로 정규화한다 — flex-grow 합이 1 미만이면 flexbox 가 남는 폭을
+     그 비율만큼만 나눠주고 오른쪽을 비워둔다(정규화 전 합은 0.72였다). */
+  var FRET_FLEX = (function () {
     var p = function (n) { return 1 - Math.pow(2, -n / 12); };
-    return (p(f) - p(f - 1)) * 0.55 + (p(MAX_FRET) / MAX_FRET) * 0.45;
-  }
+    var flat = p(MAX_FRET) / MAX_FRET;
+    var g = [0], total = 0, f;
+    for (f = 1; f <= MAX_FRET; f++) {
+      g[f] = (p(f) - p(f - 1)) * 0.55 + flat * 0.45;
+      total += g[f];
+    }
+    for (f = 1; f <= MAX_FRET; f++) g[f] = g[f] / total * MAX_FRET;
+    return g;
+  })();
+  function fretWidth(f) { return FRET_FLEX[f]; }
   function sized(el, f) {
     el.style.flex = fretWidth(f) + ' 1 0';
     el.style.minWidth = 'var(--cell-w)';       // 스트립·눈금이 같은 폭 배분을 쓰도록

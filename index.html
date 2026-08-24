@@ -43,7 +43,7 @@ html, body { height: 100%; margin: 0; background: #15181C; }
 }
 
 /* 지판이 화면을 쓰도록 넓게. 보드는 컨테이너를 채우고 min-width 아래로만 가로 스크롤. */
-.ft-wrap { max-width: 1800px; margin: 0 auto; }
+.ft-wrap { margin: 0 auto; }
 
 /* ---------- header ---------- */
 .ft-head {
@@ -133,7 +133,7 @@ html, body { height: 100%; margin: 0; background: #15181C; }
 .ft-siderail {
   display: flex; height: 16px;
   background: rgba(0,0,0,0.30);
-  border-bottom: 1px solid rgba(0,0,0,0.4);
+  border-top: 1px solid rgba(0,0,0,0.4);
 }
 .ft-siderail-pad { flex: 0 0 auto; }
 .ft-side-cell {
@@ -248,7 +248,7 @@ html, body { height: 100%; margin: 0; background: #15181C; }
 .ft-fretnums {
   display: flex;
   padding: 5px 0 4px;
-  border-top: 1px solid rgba(0,0,0,0.4);
+  border-bottom: 1px solid rgba(0,0,0,0.4);
   background: rgba(0,0,0,0.22);
 }
 .ft-fretnum {
@@ -522,38 +522,41 @@ input[type=range].ft-range + input[type=range].ft-range { margin-top: 2px; }
   }
 
   /* ---------- 지판 그리기 ---------- */
-  function fretWidth(f) {
-    // 실제 스케일(2^-n/12)을 따르되, 22프렛에서 하이프렛이 너무 좁아지지 않게 완화
+  /* 프렛별 flex-grow.
+     실제 스케일(2^-n/12)을 따르되 하이프렛이 지나치게 좁아지지 않게 완화하고,
+     합을 MAX_FRET 으로 정규화한다 — flex-grow 합이 1 미만이면 flexbox 가 남는 폭을
+     그 비율만큼만 나눠주고 오른쪽을 비워둔다(정규화 전 합은 0.72였다). */
+  var FRET_FLEX = (function () {
     var p = function (n) { return 1 - Math.pow(2, -n / 12); };
-    var real = p(f) - p(f - 1);
     var flat = p(MAX_FRET) / MAX_FRET;
-    return real * 0.55 + flat * 0.45;
-  }
+    var g = [0], total = 0, f;
+    for (f = 1; f <= MAX_FRET; f++) {
+      g[f] = (p(f) - p(f - 1)) * 0.55 + flat * 0.45;
+      total += g[f];
+    }
+    for (f = 1; f <= MAX_FRET; f++) g[f] = g[f] / total * MAX_FRET;
+    return g;
+  })();
+  function fretWidth(f) { return FRET_FLEX[f]; }
   function buildBoard() {
     board.innerHTML = '';
     fretnums.innerHTML = '';
     var first = 1;
 
-    // 사이드 도트 레일
-    var rail = document.createElement('div');
-    rail.className = 'ft-siderail';
-    var rpad = document.createElement('div');
-    rpad.className = 'ft-siderail-pad';
-    rpad.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
-    rail.appendChild(rpad);
-    for (var r = first; r <= MAX_FRET; r++) {
-      var rc = document.createElement('div');
-      rc.className = 'ft-side-cell';
-      rc.style.flex = fretWidth(r) + ' 1 0';
-      rc.style.minWidth = '40px';
-      for (var rd = 0; rd < (INLAY[r] || 0); rd++) {
-        var sd = document.createElement('div');
-        sd.className = 'ft-side-dot';
-        rc.appendChild(sd);
-      }
-      rail.appendChild(rc);
+    // 프렛 번호 — 넥 위에. 보드 내부에 둬야 줄과 정확히 정렬된다.
+    board.appendChild(fretnums);
+    var sp = document.createElement('div');
+    sp.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
+    fretnums.appendChild(sp);
+    for (var g = first; g <= MAX_FRET; g++) {
+      var n = document.createElement('div');
+      var inRange = g >= S.range.min && g <= S.range.max;
+      n.className = 'ft-fretnum' + (INLAY[g] ? ' ft-marked' : '') + (inRange ? '' : ' ft-dim');
+      n.style.flex = fretWidth(g) + ' 1 0';
+      n.style.minWidth = '40px';
+      n.textContent = g;
+      fretnums.appendChild(n);
     }
-    board.appendChild(rail);
 
     var neck = document.createElement('div');
     neck.className = 'ft-neck';
@@ -597,20 +600,26 @@ input[type=range].ft-range + input[type=range].ft-range { margin-top: 2px; }
       neck.appendChild(row);
     });
 
-    // 프렛 번호 (보드 내부에 두어야 줄과 정확히 정렬됨)
-    board.appendChild(fretnums);
-    var sp = document.createElement('div');
-    sp.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
-    fretnums.appendChild(sp);
-    for (var g = first; g <= MAX_FRET; g++) {
-      var n = document.createElement('div');
-      var inRange = g >= S.range.min && g <= S.range.max;
-      n.className = 'ft-fretnum' + (INLAY[g] ? ' ft-marked' : '') + (inRange ? '' : ' ft-dim');
-      n.style.flex = fretWidth(g) + ' 1 0';
-      n.style.minWidth = '40px';
-      n.textContent = g;
-      fretnums.appendChild(n);
+    // 사이드 도트 — 넥 아래에. 실제 넥의 측면 인레이 자리.
+    var rail = document.createElement('div');
+    rail.className = 'ft-siderail';
+    var rpad = document.createElement('div');
+    rpad.className = 'ft-siderail-pad';
+    rpad.style.flex = '0 0 calc(var(--gutter-w) + var(--nut-w))';
+    rail.appendChild(rpad);
+    for (var r = first; r <= MAX_FRET; r++) {
+      var rc = document.createElement('div');
+      rc.className = 'ft-side-cell';
+      rc.style.flex = fretWidth(r) + ' 1 0';
+      rc.style.minWidth = '40px';
+      for (var rd = 0; rd < (INLAY[r] || 0); rd++) {
+        var sd = document.createElement('div');
+        sd.className = 'ft-side-dot';
+        rc.appendChild(sd);
+      }
+      rail.appendChild(rc);
     }
+    board.appendChild(rail);
     paint();
   }
 
